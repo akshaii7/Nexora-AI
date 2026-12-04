@@ -1,0 +1,4359 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Nexora AI | Admin Dashboard</title>
+
+    <style>
+
+        /* ==============================
+           DARK THEME
+        ============================== */
+
+        :root {
+
+            color-scheme: dark;
+
+            --bg: #000000;
+            --card: #0d0d0e;
+            --card2: #131315;
+            --text: #f5f5f6;
+            --muted: #949499;
+            --border: #252527;
+            --chip: #1b1b1e;
+            --accent: #7fafff;
+            --grid: #222225;
+            --strong: #e9eaed;
+            --strongtext: #101012;
+            --shadow: 0 4px 18px #0004;
+
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+
+        }
+
+        /* LIGHT THEME */
+
+        :root[data-theme="light"] {
+
+            color-scheme: light;
+
+            --bg: #f4f4f1;
+            --card: #ffffff;
+            --card2: #eaeae6;
+            --text: #151517;
+            --muted: #67676b;
+            --border: #dededb;
+            --chip: #e9e9e6;
+            --accent: #2555ad;
+            --grid: #e6e6e3;
+            --strong: #111113;
+            --strongtext: #ffffff;
+            --shadow: 0 4px 18px #00000008;
+
+            --success: #15803d;
+            --warning: #a16207;
+            --danger: #b91c1c;
+
+        }
+
+        /* GLOBAL */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        html, body {
+
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+
+            font: 14px/1.45 -apple-system,
+                  BlinkMacSystemFont,
+                  "Segoe UI", sans-serif;
+
+        }
+
+        button, select, input {
+
+            font: inherit;
+            color: inherit;
+
+        }
+
+        button, select {
+            cursor: pointer;
+        }
+
+        button {
+
+            border: 0;
+            background: transparent;
+
+        }
+
+        button:disabled {
+
+            opacity: 0.45;
+            cursor: not-allowed;
+
+        }
+
+        button:focus-visible,
+        select:focus-visible,
+        input:focus-visible {
+
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+
+        }
+
+        #app {
+
+            max-width: 1600px;
+            min-height: 760px;
+            margin: auto;
+            padding: 16px 24px 30px;
+
+        }
+
+        /* NAVIGATION */
+
+        .top {
+
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            padding: 5px 0 17px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+
+        }
+
+        .brand {
+
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            white-space: nowrap;
+            font-size: 17px;
+            font-weight: 750;
+            letter-spacing: -0.6px;
+
+        }
+
+        .logo {
+
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            background: var(--strong);
+            color: var(--strongtext);
+            border-radius: 9px;
+            font-size: 18px;
+            font-weight: 900;
+
+        }
+
+        .nav {
+
+            display: flex;
+            align-items: center;
+            flex: 1;
+            flex-wrap: wrap;
+            gap: 4px;
+
+        }
+
+        .nav button {
+
+            padding: 8px 13px;
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+
+            transition:
+                background 0.18s,
+                color 0.18s;
+
+        }
+
+        .nav button:hover {
+
+            background: var(--chip);
+            color: var(--text);
+
+        }
+
+        .nav button.active {
+
+            background: var(--strong);
+            color: var(--strongtext);
+
+        }
+
+        .actions {
+
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+
+        }
+
+        .round {
+
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            transition: background 0.2s;
+
+        }
+
+        .round svg {
+
+            width: 17px;
+            height: 17px;
+
+        }
+
+        .round:hover {
+            background: var(--chip);
+        }
+
+        .avatar {
+            font-weight: 700;
+        }
+
+        /* BACK TO CHAT */
+
+        .back-chat {
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            padding: 8px 14px;
+
+            border: 1px solid var(--border);
+            border-radius: 999px;
+
+            background: var(--card);
+            color: var(--accent);
+
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+
+            transition:
+                background 0.2s,
+                border-color 0.2s,
+                transform 0.2s;
+
+        }
+
+        .back-chat:hover {
+
+            background: var(--chip);
+            border-color: var(--accent);
+            transform: translateX(-2px);
+
+        }
+
+        .back-chat svg {
+
+            width: 15px;
+            height: 15px;
+
+        }
+
+        .logout {
+
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-size: 12px;
+            transition: background 0.2s;
+
+        }
+
+        .logout:hover {
+
+            background: var(--chip);
+            color: var(--danger);
+
+        }
+
+        /* PAGE HEADER */
+
+        .head {
+
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 30px 0 19px;
+            flex-wrap: wrap;
+
+        }
+
+        h1 {
+
+            font-size: clamp(29px, 3.8vw, 40px);
+            line-height: 1.1;
+            letter-spacing: -1.9px;
+            margin: 6px 0 8px;
+            font-weight: 630;
+
+        }
+
+        h2 {
+
+            margin: 0 0 4px;
+            font-size: 16px;
+            font-weight: 650;
+            letter-spacing: -0.35px;
+
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .small {
+            font-size: 12px;
+        }
+
+        .pill {
+
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+
+            border: 1px solid var(--border);
+            border-radius: 999px;
+
+            background: var(--card);
+
+            font-size: 11px;
+            font-weight: 600;
+
+        }
+
+        .dot {
+
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+
+        }
+
+        .filters {
+
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+
+        }
+
+        select {
+
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 7px 12px;
+
+        }
+
+        /* PAGE TABS */
+
+        .tabs {
+
+            display: flex;
+            gap: 5px;
+            margin-bottom: 18px;
+
+        }
+
+        .tabs button {
+
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            color: var(--muted);
+            font-size: 12px;
+
+        }
+
+        .tabs button.active {
+
+            border-color: var(--border);
+            background: var(--card);
+            color: var(--text);
+
+        }
+
+        /* METRIC CARDS */
+
+        .grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, minmax(0, 1fr));
+
+            gap: 12px;
+
+        }
+
+        .card {
+
+            min-width: 0;
+            margin: 0;
+            padding: 19px;
+
+            border: 1px solid var(--border);
+            border-radius: 15px;
+
+            background: linear-gradient(
+                155deg,
+                var(--card2),
+                var(--card) 60%
+            );
+
+            box-shadow: var(--shadow);
+
+            transition: border-color 0.2s;
+
+        }
+
+        .card:hover {
+            border-color: var(--muted);
+        }
+
+        .metric {
+
+            position: relative;
+            min-height: 137px;
+            overflow: hidden;
+
+        }
+
+        .metric.feature {
+
+            background: var(--strong);
+            color: var(--strongtext);
+            border-color: transparent;
+
+        }
+
+        .metric.feature .muted {
+
+            color: var(--strongtext);
+            opacity: 0.65;
+
+        }
+
+        .metric-label {
+
+            font-size: 12px;
+            font-weight: 600;
+
+        }
+
+        .metric-value {
+
+            margin: 10px 0;
+            font-size: 32px;
+            font-weight: 650;
+            letter-spacing: -1.5px;
+            overflow-wrap: anywhere;
+
+        }
+
+        .metric-foot {
+            font-size: 11px;
+        }
+
+        /* ANALYTICS */
+
+        .middle {
+
+            display: grid;
+
+            grid-template-columns:
+                minmax(230px, 1fr)
+                minmax(0, 2.15fr);
+
+            gap: 12px;
+            margin-top: 12px;
+
+        }
+
+        .lower {
+
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+
+        }
+
+        .panel {
+            min-height: 205px;
+        }
+
+        .chart {
+            min-height: 320px;
+        }
+
+        .grid + .panel,
+        .grid + .chart,
+        .panel + .panel,
+        .chart + .panel {
+
+            margin-top: 12px;
+
+        }
+
+        .chart-head {
+
+            display: flex;
+            align-items: start;
+            justify-content: space-between;
+            gap: 10px;
+
+        }
+
+        .chart svg {
+
+            display: block;
+            width: 100%;
+            height: auto;
+            margin-top: 18px;
+            overflow: visible;
+
+        }
+
+        /* GAUGE */
+
+        .gauge {
+
+            display: block;
+            width: min(100%, 250px) !important;
+            margin: 14px auto 0;
+
+        }
+
+        .gauge .track {
+
+            fill: none;
+            stroke: var(--grid);
+            stroke-width: 14;
+            stroke-linecap: round;
+
+        }
+
+        .gauge .fill {
+
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 14;
+            stroke-linecap: round;
+
+            animation: gaugeDraw 0.8s ease-out both;
+
+        }
+
+        .gauge text {
+
+            fill: var(--text);
+            text-anchor: middle;
+
+        }
+
+        @keyframes gaugeDraw {
+
+            from {
+                stroke-dasharray: 0 100;
+            }
+
+            to {
+                stroke-dasharray: var(--progress) 100;
+            }
+
+        }
+
+        /* SYSTEM STATUS */
+
+        .row {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            padding: 12px 0;
+
+            border-bottom: 1px solid var(--border);
+
+        }
+
+        .row:last-child {
+            border-bottom: 0;
+        }
+
+        .status {
+
+            font-size: 11px;
+            color: var(--muted);
+            text-align: right;
+
+        }
+
+        .status.ok {
+            color: var(--accent);
+        }
+
+        .empty {
+
+            padding: 24px 0;
+            color: var(--muted);
+            font-size: 13px;
+
+        }
+
+        /* ==============================
+           USER MANAGEMENT
+        ============================== */
+
+        .users-toolbar {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+
+            margin: 20px 0;
+
+        }
+
+        .user-search-box {
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            width: min(100%, 360px);
+
+            background: var(--card2);
+
+            border: 1px solid var(--border);
+            border-radius: 10px;
+
+            padding: 0 13px;
+
+        }
+
+        .user-search-box:focus-within {
+            border-color: var(--accent);
+        }
+
+        .user-search-box svg {
+
+            width: 17px;
+            height: 17px;
+
+            flex-shrink: 0;
+
+            color: var(--muted);
+
+        }
+
+        .user-search {
+
+            width: 100%;
+            min-width: 0;
+            padding: 12px 0;
+
+            background: transparent;
+            color: var(--text);
+
+            border: none;
+            outline: none !important;
+
+        }
+
+        .users-controls {
+
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+
+        }
+
+        .user-count {
+
+            color: var(--muted);
+            font-size: 12px;
+
+        }
+
+        .refresh-btn {
+
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            padding: 8px 12px;
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+            background: var(--card2);
+            color: var(--text);
+
+            font-size: 12px;
+
+            transition: background 0.2s;
+
+        }
+
+        .refresh-btn:hover {
+            background: var(--chip);
+        }
+
+        .refresh-btn svg {
+
+            width: 15px;
+            height: 15px;
+
+        }
+
+        .users-table-wrap {
+
+            overflow-x: auto;
+            width: 100%;
+
+        }
+
+        .users-table {
+
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            white-space: nowrap;
+
+        }
+
+        .users-table th {
+
+            padding: 14px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+
+            border-bottom: 1px solid var(--border);
+
+        }
+
+        .users-table td {
+
+            padding: 16px 14px;
+            font-size: 13px;
+
+            border-bottom: 1px solid var(--border);
+
+        }
+
+        .users-table tbody tr {
+
+            transition: background 0.2s;
+
+        }
+
+        .users-table tbody tr:hover {
+
+            background: var(--card2);
+
+        }
+
+        .user-identity {
+
+            display: flex;
+            align-items: center;
+            gap: 11px;
+
+        }
+
+        .user-avatar {
+
+            display: grid;
+            place-items: center;
+
+            width: 35px;
+            height: 35px;
+
+            flex-shrink: 0;
+
+            border: 1px solid var(--border);
+            border-radius: 50%;
+
+            background: var(--chip);
+            color: var(--accent);
+
+            font-size: 13px;
+            font-weight: 700;
+
+        }
+
+        .user-role {
+
+            display: inline-block;
+
+            background: var(--chip);
+
+            border: 1px solid var(--border);
+            border-radius: 6px;
+
+            padding: 5px 9px;
+
+            font-size: 10px;
+            font-weight: 650;
+
+        }
+
+        .user-role.admin {
+            color: var(--accent);
+        }
+
+        .user-state {
+
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            font-size: 12px;
+            font-weight: 500;
+
+        }
+
+        .user-state-dot {
+
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+            background: currentColor;
+
+        }
+
+        .user-active {
+            color: var(--success);
+        }
+
+        .user-blocked {
+            color: var(--danger);
+        }
+
+        /* USER ACTION BUTTONS */
+
+        .user-actions {
+
+            display: flex;
+            align-items: center;
+            gap: 7px;
+
+        }
+
+        .action-btn {
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+
+            padding: 7px 11px;
+
+            border: 1px solid var(--border);
+            border-radius: 7px;
+
+            background: var(--card2);
+
+            font-size: 11px;
+            font-weight: 600;
+
+            transition:
+                background 0.2s,
+                border-color 0.2s;
+
+        }
+
+        .action-btn svg {
+
+            width: 14px;
+            height: 14px;
+
+        }
+
+        .block-btn {
+            color: var(--warning);
+        }
+
+        .block-btn:hover {
+
+            background: rgba(245, 158, 11, 0.09);
+            border-color: var(--warning);
+
+        }
+
+        .unblock-btn {
+            color: var(--success);
+        }
+
+        .unblock-btn:hover {
+
+            background: rgba(34, 197, 94, 0.09);
+            border-color: var(--success);
+
+        }
+
+        .delete-btn {
+            color: var(--danger);
+        }
+
+        .delete-btn:hover {
+
+            background: rgba(239, 68, 68, 0.09);
+            border-color: var(--danger);
+
+        }
+
+        .protected-label {
+
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            color: var(--muted);
+
+            font-size: 11px;
+
+        }
+
+        .protected-label svg {
+
+            width: 15px;
+            height: 15px;
+
+        }
+
+        .user-table-footer {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+
+            padding-top: 16px;
+
+            color: var(--muted);
+            font-size: 11px;
+
+        }
+
+        /* ==============================
+           CONFIRMATION DIALOG
+        ============================== */
+
+        .confirm-dialog {
+
+            width: min(430px, 90%);
+            max-height: 90%;
+
+            padding: 27px;
+
+            border: 1px solid var(--border);
+            border-radius: 19px;
+
+            background: var(--card);
+            color: var(--text);
+
+            box-shadow:
+                0 30px 100px rgba(0, 0, 0, 0.5);
+
+            overflow: auto;
+
+        }
+
+        .confirm-dialog[open] {
+
+            animation:
+                modalEnter 0.2s ease-out both;
+
+        }
+
+        .confirm-dialog::backdrop {
+
+            background: rgba(0, 0, 0, 0.65);
+
+        }
+
+        .confirm-icon {
+
+            display: grid;
+            place-items: center;
+
+            width: 48px;
+            height: 48px;
+
+            margin-bottom: 16px;
+
+            border-radius: 13px;
+
+            background: rgba(239, 68, 68, 0.10);
+            color: var(--danger);
+
+        }
+
+        .confirm-icon svg {
+
+            width: 23px;
+            height: 23px;
+
+        }
+
+        .confirm-dialog h2 {
+
+            font-size: 21px;
+            margin-bottom: 10px;
+
+        }
+
+        .confirm-description {
+
+            font-size: 13px;
+            color: var(--muted);
+
+            margin: 0 0 17px;
+
+        }
+
+        .confirm-user {
+
+            background: var(--card2);
+
+            border: 1px solid var(--border);
+            border-radius: 10px;
+
+            padding: 12px;
+
+            margin-bottom: 15px;
+
+            overflow-wrap: anywhere;
+
+        }
+
+        .confirm-user-name {
+
+            font-size: 14px;
+            font-weight: 650;
+
+        }
+
+        .confirm-user-email {
+
+            font-size: 12px;
+            color: var(--muted);
+
+            margin-top: 4px;
+
+        }
+
+        .confirm-input {
+
+            width: 100%;
+
+            padding: 10px 12px;
+
+            margin: 9px 0 17px;
+
+            background: var(--card2);
+            color: var(--text);
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+        }
+
+        .confirm-input:focus {
+
+            border-color: var(--danger);
+
+        }
+
+        .confirm-actions {
+
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+
+        }
+
+        .cancel-btn {
+
+            padding: 9px 16px;
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+            background: var(--card2);
+
+            font-size: 12px;
+            font-weight: 600;
+
+        }
+
+        .confirm-btn {
+
+            padding: 9px 16px;
+
+            border-radius: 8px;
+
+            background: #b91c1c;
+            color: #ffffff;
+
+            font-size: 12px;
+            font-weight: 650;
+
+        }
+
+        .confirm-btn:hover:not(:disabled) {
+
+            background: #991b1b;
+
+        }
+
+        @keyframes modalEnter {
+
+            from {
+
+                opacity: 0;
+                transform: scale(0.98);
+
+            }
+
+            to {
+
+                opacity: 1;
+                transform: scale(1);
+
+            }
+
+        }
+
+        /* FOOTER */
+
+        .foot {
+
+            margin-top: 20px;
+
+            text-align: center;
+
+            color: var(--muted);
+            font-size: 11px;
+
+        }
+
+        /* PAGE ANIMATION */
+
+        .page {
+
+            animation: enter 0.25s ease-out both;
+
+        }
+
+        @keyframes enter {
+
+            from {
+                opacity: 0.75;
+            }
+
+            to {
+                opacity: 1;
+            }
+
+        }
+
+        .draw {
+
+            animation: draw 0.7s ease-out both;
+
+            stroke-dasharray: 1;
+            stroke-dashoffset: 0;
+
+        }
+
+        @keyframes draw {
+
+            from {
+                stroke-dashoffset: 1;
+            }
+
+            to {
+                stroke-dashoffset: 0;
+            }
+
+        }
+
+        /* THEME TRANSITION */
+
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+
+            animation: none;
+            mix-blend-mode: normal;
+
+        }
+
+        ::view-transition-old(root) {
+            z-index: 1;
+        }
+
+        ::view-transition-new(root) {
+            z-index: 2;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+
+            #app {
+                padding: 12px;
+            }
+
+            .grid {
+
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            }
+
+            .middle {
+                grid-template-columns: 1fr;
+            }
+
+            .nav {
+
+                order: 3;
+                flex-basis: 100%;
+
+            }
+
+            .actions {
+                margin-left: auto;
+            }
+
+        }
+
+        @media (max-width: 560px) {
+
+            .lower, .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .nav {
+                gap: 2px;
+            }
+
+            .nav button {
+                padding: 6px 9px;
+            }
+
+            .head {
+                margin-top: 20px;
+            }
+
+            .user-search-box {
+                width: 100%;
+            }
+
+            .confirm-dialog {
+                padding: 20px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *, *::before, *::after {
+
+                animation: none !important;
+                transition: none !important;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div id="app">
+
+    <!-- TOP NAVIGATION -->
+
+    <header class="top">
+
+        <div class="brand">
+
+            <div class="logo">N</div>
+
+            Nexora AI
+
+        </div>
+
+        <nav
+            class="nav"
+            id="nav"
+            aria-label="Admin navigation">
+        </nav>
+
+        <div class="actions">
+
+            <button
+                class="round"
+                id="theme"
+                title="Switch theme"
+                aria-label="Switch theme">
+            </button>
+
+            <span
+                class="round avatar"
+                id="avatar">
+                A
+            </span>
+
+            <button
+                class="back-chat"
+                id="backToChat">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <path d="M19 12H5"/>
+
+                    <path d="M12 19L5 12L12 5"/>
+
+                </svg>
+
+                Back to Chat
+
+            </button>
+
+            <button
+                class="logout"
+                id="logout">
+
+                Logout ↗
+
+            </button>
+
+        </div>
+
+    </header>
+
+    <main id="main"></main>
+
+    <footer class="foot" id="foot"></footer>
+
+</div>
+
+
+<!-- DELETE CONFIRMATION -->
+
+<dialog
+    class="confirm-dialog"
+    id="deleteDialog"
+    aria-labelledby="deleteTitle">
+
+    <div class="confirm-icon">
+
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round">
+
+            <path d="M3 6h18"/>
+
+            <path d="M8 6V3h8v3"/>
+
+            <path d="M5 6l1 15h12l1-15"/>
+
+            <path d="M10 10v7"/>
+
+            <path d="M14 10v7"/>
+
+        </svg>
+
+    </div>
+
+    <h2 id="deleteTitle">
+        Delete user account?
+    </h2>
+
+    <p class="confirm-description">
+
+        This will permanently delete the selected
+        user account from Nexora AI.
+
+        This action cannot be undone.
+
+    </p>
+
+    <div class="confirm-user">
+
+        <div
+            class="confirm-user-name"
+            id="deleteUserName">
+        </div>
+
+        <div
+            class="confirm-user-email"
+            id="deleteUserEmail">
+        </div>
+
+    </div>
+
+    <label for="deleteInput" class="small">
+
+        Type <strong>DELETE</strong> to confirm.
+
+    </label>
+
+    <input
+        class="confirm-input"
+        id="deleteInput"
+        placeholder="DELETE"
+        autocomplete="off"
+        spellcheck="false">
+
+    <div class="confirm-actions">
+
+        <button
+            class="cancel-btn"
+            id="cancelDelete">
+
+            Cancel
+
+        </button>
+
+        <button
+            class="confirm-btn"
+            id="confirmDelete"
+            disabled>
+
+            Delete Account
+
+        </button>
+
+    </div>
+
+</dialog>
+
+
+<script>
+
+"use strict";
+
+/* ==============================
+   DASHBOARD STATE
+============================== */
+
+const embedded = window.parent !== window;
+
+const pages = [
+
+    "Overview",
+    "Users",
+    "Analytics",
+    "API Usage",
+    "AI Agents",
+    "MCP & Tools",
+    "Voice",
+    "Activity Logs",
+    "Settings"
+
+];
+
+let page = "Overview";
+
+let range = 7;
+
+let sub = "Overview";
+
+let userQuery = "";
+
+let demo = !embedded;
+
+let componentReady = false;
+
+let backendReceived = false;
+
+let pendingAction = false;
+
+let selectedDeleteUser = null;
+
+let data = {
+
+    name: "Administrator",
+
+    email: "",
+
+    metrics: {},
+
+    usage_history: [],
+
+    users: [],
+
+    users_total: null,
+
+    users_offset: 0,
+
+    users_limit: 100,
+
+    users_error: null,
+
+    management_enabled: false
+
+};
+
+
+/* ==============================
+   STANDALONE PREVIEW
+============================== */
+
+if (demo) {
+
+    data.metrics = {
+
+        total_users: 1284,
+
+        active_users: 942,
+
+        blocked_users: 342,
+
+        api_requests: 8462,
+
+        total_conversations: 3902,
+
+        input_tokens: 420000,
+
+        output_tokens: 195000,
+
+        api_errors: 19,
+
+        agent_runs: 420,
+
+        agent_successes: 407,
+
+        agent_failures: 13,
+
+        tool_calls: 762,
+
+        voice_sessions: 186,
+
+        voice_errors: 4
+
+    };
+
+}
+
+
+/* ==============================
+   HELPERS
+============================== */
+
+const $ = id => document.getElementById(id);
+
+
+const esc = value => String(value ?? "").replace(
+
+    /[&<>"']/g,
+
+    character => ({
+
+        "&": "&amp;",
+
+        "<": "&lt;",
+
+        ">": "&gt;",
+
+        '"': "&quot;",
+
+        "'": "&#39;"
+
+    })[character]
+
+);
+
+
+const fmt = value =>
+
+    Number.isFinite(value)
+
+        ? value.toLocaleString("en-US")
+
+        : "—";
+
+
+const metric = key => data.metrics?.[key];
+
+
+const valid = value =>
+
+    Number.isFinite(value) && value >= 0;
+
+
+const label = value =>
+
+    valid(value) ? fmt(value) : "—";
+
+
+function eventId() {
+
+    if (
+
+        typeof crypto !== "undefined" &&
+
+        typeof crypto.randomUUID === "function"
+
+    ) {
+
+        return crypto.randomUUID();
+
+    }
+
+    return (
+
+        Date.now().toString(36) +
+
+        "-" +
+
+        Math.random().toString(36).slice(2) +
+
+        "-" +
+
+        Math.random().toString(36).slice(2)
+
+    );
+
+}
+
+
+function getUser(userId) {
+
+    return data.users.find(
+
+        user => user.id === userId
+
+    );
+
+}
+
+
+function canManage() {
+
+    return (
+
+        embedded &&
+
+        componentReady &&
+
+        backendReceived &&
+
+        data.management_enabled === true &&
+
+        !pendingAction
+
+    );
+
+}
+
+
+/* ==============================
+   STREAMLIT COMMUNICATION
+============================== */
+
+function send(type, extra = {}) {
+
+    if (!embedded) {
+
+        return;
+
+    }
+
+    window.parent.postMessage({
+
+        isStreamlitMessage: true,
+
+        type,
+
+        ...extra
+
+    }, "*");
+
+}
+
+
+function size() {
+
+    if (!embedded || !componentReady) {
+
+        return;
+
+    }
+
+    send("streamlit:setFrameHeight", {
+
+        height: Math.ceil(
+
+            $("app").getBoundingClientRect().height + 2
+
+        )
+
+    });
+
+}
+
+
+function updateActionButtons() {
+
+    document.querySelectorAll(
+
+        "[data-user-action], #refreshUsers"
+
+    ).forEach(button => {
+
+        button.disabled = !canManage();
+
+    });
+
+}
+
+
+function emitAction(action, userId = null, confirmed = false) {
+
+    if (!canManage()) {
+
+        return;
+
+    }
+
+    const allowed = [
+
+        "block_user",
+
+        "unblock_user",
+
+        "delete_user",
+
+        "refresh_users"
+
+    ];
+
+    if (!allowed.includes(action)) {
+
+        return;
+
+    }
+
+    if (action !== "refresh_users") {
+
+        const user = getUser(userId);
+
+        if (
+
+            !Number.isSafeInteger(userId) ||
+
+            userId <= 0 ||
+
+            !user ||
+
+            user.role !== "USER"
+
+        ) {
+
+            return;
+
+        }
+
+    }
+
+    if (
+
+        action === "delete_user" &&
+
+        confirmed !== true
+
+    ) {
+
+        return;
+
+    }
+
+    pendingAction = true;
+
+    updateActionButtons();
+
+    send("streamlit:setComponentValue", {
+
+        value: {
+
+            action: action,
+
+            user_id: userId,
+
+            confirmed: confirmed,
+
+            event_id: eventId()
+
+        },
+
+        dataType: "json"
+
+    });
+
+}
+
+
+/* ==============================
+   METRIC CARDS
+============================== */
+
+function card(title, key, index) {
+
+    const value = metric(key);
+
+    return `
+
+        <div class="card metric
+            ${index === 0 ? "feature" : ""}">
+
+            <div class="metric-label">
+
+                ${esc(title)}
+
+            </div>
+
+            <div class="metric-value">
+
+                ${label(value)}
+
+            </div>
+
+            <div class="metric-foot muted">
+
+                ${demo
+
+                    ? "Illustrative data"
+
+                    : valid(value)
+
+                        ? "Reported by backend"
+
+                        : "Awaiting data"}
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+function cards(items) {
+
+    return `
+
+        <div class="grid">
+
+            ${items.map(
+
+                (item, i) => card(...item, i)
+
+            ).join("")}
+
+        </div>
+
+    `;
+
+}
+
+
+/* ==============================
+   GENERAL PANELS
+============================== */
+
+function panel(title, content, caption = "") {
+
+    return `
+
+        <section class="card panel">
+
+            <h2>${esc(title)}</h2>
+
+            ${caption
+
+                ? `<div class="muted small">
+
+                    ${esc(caption)}
+
+                   </div>`
+
+                : ""}
+
+            ${content}
+
+        </section>
+
+    `;
+
+}
+
+
+function row(name, status, ok = false) {
+
+    return `
+
+        <div class="row">
+
+            <span>${esc(name)}</span>
+
+            <span class="status ${ok ? "ok" : ""}">
+
+                ${esc(status)}
+
+            </span>
+
+        </div>
+
+    `;
+
+}
+
+
+/* ==============================
+   ICONS
+============================== */
+
+const trashIcon = `
+
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round">
+
+        <path d="M3 6h18"/>
+
+        <path d="M8 6V3h8v3"/>
+
+        <path d="M5 6l1 15h12l1-15"/>
+
+        <path d="M10 10v7"/>
+
+        <path d="M14 10v7"/>
+
+    </svg>
+
+`;
+
+
+const refreshIcon = `
+
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+
+        <path d="M20 7v5h-5"/>
+
+        <path d="M4 17v-5h5"/>
+
+        <path d="M6.5 7a7 7 0 0 1 11.5 0L20 12"/>
+
+        <path d="M4 12l2 5a7 7 0 0 0 11.5 0"/>
+
+    </svg>
+
+`;
+
+
+const shieldIcon = `
+
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+
+        <path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>
+
+        <path d="m9 12 2 2 4-4"/>
+
+    </svg>
+
+`;
+
+
+/* ==============================
+   USER ACTION BUTTONS
+============================== */
+
+function userActionButtons(user) {
+
+    if (user.role !== "USER") {
+
+        return `
+
+            <span class="protected-label">
+
+                ${shieldIcon}
+
+                Protected
+
+            </span>
+
+        `;
+
+    }
+
+    if (data.management_enabled !== true) {
+
+        return `
+
+            <span class="muted small">
+
+                Read only
+
+            </span>
+
+        `;
+
+    }
+
+    const active = user.is_active === true;
+
+    return `
+
+        <div class="user-actions">
+
+            <button
+
+                class="action-btn ${
+                    active ? "block-btn" : "unblock-btn"
+                }"
+
+                data-user-action="${
+                    active ? "block_user" : "unblock_user"
+                }"
+
+                data-user-id="${esc(user.id)}"
+
+                ${pendingAction ? "disabled" : ""}>
+
+                ${active ? "Block" : "Unblock"}
+
+            </button>
+
+            <button
+
+                class="action-btn delete-btn"
+
+                data-user-action="delete_user"
+
+                data-user-id="${esc(user.id)}"
+
+                title="Delete account"
+
+                aria-label="Delete ${esc(user.name)}"
+
+                ${pendingAction ? "disabled" : ""}>
+
+                ${trashIcon}
+
+                Delete
+
+            </button>
+
+        </div>
+
+    `;
+
+}
+
+
+/* ==============================
+   LIVE USERS TABLE
+============================== */
+
+function userDirectory() {
+
+    if (demo) {
+
+        return `
+
+            <div class="empty">
+
+                User management is unavailable
+
+                in standalone demo mode.
+
+            </div>
+
+        `;
+
+    }
+
+    if (!backendReceived) {
+
+        return `
+
+            <div class="empty">
+
+                Loading registered users...
+
+            </div>
+
+        `;
+
+    }
+
+    if (data.users_error) {
+
+        return `
+
+            <div class="empty">
+
+                ${esc(data.users_error)}
+
+            </div>
+
+            <button class="refresh-btn" id="refreshUsers">
+
+                ${refreshIcon}
+
+                Retry
+
+            </button>
+
+        `;
+
+    }
+
+    if (!valid(data.users_total)) {
+
+        return `
+
+            <div class="empty">
+
+                User directory data is unavailable.
+
+            </div>
+
+        `;
+
+    }
+
+    const users = data.users;
+
+    const rows = users.map(user => {
+
+        const name = String(
+
+            user.name || "Unknown"
+
+        );
+
+        const email = String(
+
+            user.email || ""
+
+        );
+
+        const role = String(
+
+            user.role || "Unknown"
+
+        );
+
+        const initial =
+
+            name.charAt(0).toUpperCase();
+
+        const active =
+
+            user.is_active === true;
+
+        const date = new Date(
+
+            user.created_at || ""
+
+        );
+
+        const joined = Number.isNaN(date.getTime())
+
+            ? "—"
+
+            : date.toLocaleDateString("en-IN");
+
+        return `
+
+            <tr>
+
+                <td class="muted">
+
+                    #${esc(user.id)}
+
+                </td>
+
+                <td>
+
+                    <div class="user-identity">
+
+                        <span class="user-avatar">
+
+                            ${esc(initial)}
+
+                        </span>
+
+                        <strong>${esc(name)}</strong>
+
+                    </div>
+
+                </td>
+
+                <td>${esc(email)}</td>
+
+                <td>
+
+                    <span class="user-role ${
+                        role === "ADMIN" ? "admin" : ""
+                    }">
+
+                        ${esc(role)}
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <span class="user-state ${
+                        active
+                            ? "user-active"
+                            : "user-blocked"
+                    }">
+
+                        <span class="user-state-dot"></span>
+
+                        ${active ? "Active" : "Blocked"}
+
+                    </span>
+
+                </td>
+
+                <td class="muted">
+
+                    ${esc(joined)}
+
+                </td>
+
+                <td>
+
+                    ${userActionButtons(user)}
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }).join("");
+
+    return `
+
+        <div class="users-toolbar">
+
+            <div class="user-search-box">
+
+                <svg
+
+                    viewBox="0 0 24 24"
+
+                    fill="none"
+
+                    stroke="currentColor"
+
+                    stroke-width="1.7"
+
+                    stroke-linecap="round">
+
+                    <circle cx="11" cy="11" r="7"/>
+
+                    <path d="m16 16 4 4"/>
+
+                </svg>
+
+                <input
+
+                    type="search"
+
+                    class="user-search"
+
+                    id="userSearch"
+
+                    value="${esc(userQuery)}"
+
+                    placeholder="Search name, email or role..."
+
+                    aria-label="Search registered users"
+
+                    autocomplete="off"
+
+                />
+
+            </div>
+
+            <div class="users-controls">
+
+                <span class="user-count" id="userCount">
+
+                    Showing ${users.length} of
+
+                    ${fmt(data.users_total)} users
+
+                </span>
+
+                <button
+                    class="refresh-btn"
+                    id="refreshUsers">
+
+                    ${refreshIcon}
+
+                    Refresh
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="users-table-wrap">
+
+            <table class="users-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">ID</th>
+
+                        <th scope="col">Name</th>
+
+                        <th scope="col">Email Address</th>
+
+                        <th scope="col">Role</th>
+
+                        <th scope="col">Status</th>
+
+                        <th scope="col">Joined Date</th>
+
+                        <th scope="col">Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="usersTableBody">
+
+                    ${rows}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="empty" id="noUserMatches" hidden>
+
+            No matching users found.
+
+        </div>
+
+        <div class="user-table-footer">
+
+            <span>
+
+                Source: PostgreSQL Database
+
+            </span>
+
+            <span>
+
+                ${users.length < data.users_total
+
+                    ? "Search applies to loaded accounts."
+
+                    : "Admin accounts are protected."}
+
+            </span>
+
+        </div>
+
+    `;
+
+}
+
+
+/* ==============================
+   USER SEARCH
+============================== */
+
+function filterUsers(value) {
+
+    userQuery = String(value || "");
+
+    const query =
+
+        userQuery.trim().toLowerCase();
+
+    const rows = document.querySelectorAll(
+
+        "#usersTableBody tr"
+
+    );
+
+    let visible = 0;
+
+    rows.forEach((row, index) => {
+
+        const user = data.users[index] || {};
+
+        const searchable = [
+
+            user.id,
+
+            user.name,
+
+            user.email,
+
+            user.role,
+
+            user.is_active === true
+
+                ? "Active"
+
+                : "Blocked",
+
+            user.created_at
+
+        ].join(" ").toLowerCase();
+
+        const match = searchable.includes(query);
+
+        row.hidden = !match;
+
+        if (match) {
+
+            visible++;
+
+        }
+
+    });
+
+    const count = $("userCount");
+
+    if (count) {
+
+        count.textContent =
+
+            `Showing ${visible} of ${fmt(data.users_total)} users`;
+
+    }
+
+    const empty = $("noUserMatches");
+
+    if (empty) {
+
+        empty.hidden = visible !== 0;
+
+        empty.textContent = data.users.length
+
+            ? "No matching users found."
+
+            : "No registered users returned.";
+
+    }
+
+    size();
+
+}
+
+
+/* ==============================
+   DELETE CONFIRMATION
+============================== */
+
+function openDeleteDialog(userId) {
+
+    if (!canManage()) {
+
+        return;
+
+    }
+
+    const user = getUser(userId);
+
+    if (!user || user.role !== "USER") {
+
+        return;
+
+    }
+
+    selectedDeleteUser = userId;
+
+    $("deleteUserName").textContent =
+
+        `${user.name} (#${user.id})`;
+
+    $("deleteUserEmail").textContent =
+
+        user.email;
+
+    $("deleteInput").value = "";
+
+    $("confirmDelete").disabled = true;
+
+    $("deleteDialog").showModal();
+
+    $("deleteInput").focus();
+
+}
+
+
+function closeDeleteDialog() {
+
+    if ($("deleteDialog").open) {
+
+        $("deleteDialog").close();
+
+    }
+
+    selectedDeleteUser = null;
+
+    $("deleteInput").value = "";
+
+    $("confirmDelete").disabled = true;
+
+}
+
+
+$("deleteInput").oninput = event => {
+
+    $("confirmDelete").disabled =
+
+        event.target.value !== "DELETE" ||
+
+        !canManage();
+
+};
+
+
+$("cancelDelete").onclick = () => {
+
+    closeDeleteDialog();
+
+};
+
+
+$("deleteDialog").addEventListener(
+
+    "close",
+
+    () => {
+
+        selectedDeleteUser = null;
+
+        $("deleteInput").value = "";
+
+        $("confirmDelete").disabled = true;
+
+    }
+
+);
+
+
+$("confirmDelete").onclick = () => {
+
+    if (
+
+        $("deleteInput").value !== "DELETE" ||
+
+        !Number.isSafeInteger(selectedDeleteUser) ||
+
+        !canManage()
+
+    ) {
+
+        return;
+
+    }
+
+    const userId = selectedDeleteUser;
+
+    closeDeleteDialog();
+
+    emitAction(
+
+        "delete_user",
+
+        userId,
+
+        true
+
+    );
+
+};
+
+
+/* ==============================
+   ANALYTICS CHART
+============================== */
+
+function chart() {
+
+    const raw = Array.isArray(data.usage_history)
+
+        ? data.usage_history.filter(
+
+            item =>
+
+                item &&
+
+                valid(item.requests) &&
+
+                /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+
+          ).sort(
+
+            (a, b) => a.date.localeCompare(b.date)
+
+          )
+
+        : [];
+
+    const unique = [
+
+        ...new Map(
+
+            raw.map(item => [item.date, item])
+
+        ).values()
+
+    ];
+
+    const last = unique[unique.length - 1];
+
+    const list = last
+
+        ? unique.filter(
+
+            item =>
+
+                Date.parse(last.date) -
+
+                Date.parse(item.date) <
+
+                range * 86400000
+
+          )
+
+        : [];
+
+    const max = Math.max(
+
+        1,
+
+        ...list.map(item => item.requests)
+
+    );
+
+    const X = i =>
+
+        44 + i * 552 / Math.max(1, list.length - 1);
+
+    const Y = value =>
+
+        155 - value / max * 122;
+
+    const points = list.map(
+
+        (item, i) => `${X(i)},${Y(item.requests)}`
+
+    ).join(" ");
+
+    const area = list.length
+
+        ? `44,155 ${points} ${X(list.length - 1)},155`
+
+        : "";
+
+    const lines = [0, 0.25, 0.5, 0.75, 1].map(t => `
+
+        <line
+
+            x1="44"
+
+            x2="596"
+
+            y1="${Y(max * t)}"
+
+            y2="${Y(max * t)}"
+
+            stroke="var(--grid)"
+
+        />
+
+        <text
+
+            x="36"
+
+            y="${Y(max * t) + 4}"
+
+            text-anchor="end"
+
+            fill="var(--muted)"
+
+            font-size="10">
+
+            ${fmt(Math.round(max * t))}
+
+        </text>
+
+    `).join("");
+
+    const marks = list.map((item, i) =>
+
+        i === 0 ||
+
+        i === list.length - 1 ||
+
+        i % Math.max(
+
+            1,
+
+            Math.ceil(list.length / 5)
+
+        ) === 0
+
+        ? `
+
+            <text
+
+                x="${X(i)}"
+
+                y="177"
+
+                text-anchor="middle"
+
+                fill="var(--muted)"
+
+                font-size="10">
+
+                ${esc(item.date.slice(5))}
+
+            </text>
+
+        `
+
+        : ""
+
+    ).join("");
+
+    return `
+
+        <section class="card chart">
+
+            <div class="chart-head">
+
+                <div>
+
+                    <h2>AI request activity</h2>
+
+                    <div class="muted small">
+
+                        ${last
+
+                            ? "Latest reported usage"
+
+                            : "No usage history connected"}
+
+                    </div>
+
+                </div>
+
+                <span class="pill">
+
+                    ${range} days
+
+                </span>
+
+            </div>
+
+            <svg
+
+                viewBox="0 0 620 190"
+
+                role="img"
+
+                aria-label="AI request activity chart">
+
+                <defs>
+
+                    <linearGradient
+
+                        id="area"
+
+                        x1="0%"
+
+                        x2="0%"
+
+                        y1="0%"
+
+                        y2="100%">
+
+                        <stop
+
+                            stop-color="var(--accent)"
+
+                            stop-opacity=".24"
+
+                        />
+
+                        <stop
+
+                            offset="100%"
+
+                            stop-color="var(--accent)"
+
+                            stop-opacity="0"
+
+                        />
+
+                    </linearGradient>
+
+                </defs>
+
+                ${lines}
+
+                ${list.length ? `
+
+                    <polygon
+
+                        points="${area}"
+
+                        fill="url(#area)"
+
+                    />
+
+                    <polyline
+
+                        class="draw"
+
+                        pathLength="1"
+
+                        points="${points}"
+
+                        stroke="var(--accent)"
+
+                        stroke-width="2.5"
+
+                        fill="none"
+
+                        stroke-linejoin="round"
+
+                        stroke-linecap="round"
+
+                    />
+
+                    ${list.map((item, i) => `
+
+                        <circle
+
+                            cx="${X(i)}"
+
+                            cy="${Y(item.requests)}"
+
+                            r="3"
+
+                            fill="var(--accent)">
+
+                            <title>
+
+                                ${esc(item.date)}:
+
+                                ${fmt(item.requests)}
+
+                            </title>
+
+                        </circle>
+
+                    `).join("")}
+
+                    ${marks}
+
+                ` : `
+
+                    <text
+
+                        x="320"
+
+                        y="95"
+
+                        text-anchor="middle"
+
+                        fill="var(--muted)"
+
+                        font-size="13">
+
+                        Awaiting backend analytics
+
+                    </text>
+
+                `}
+
+            </svg>
+
+        </section>
+
+    `;
+
+}
+
+
+/* ==============================
+   AGENT PERFORMANCE
+============================== */
+
+function gauge() {
+
+    const successes = metric("agent_successes");
+
+    const runs = metric("agent_runs");
+
+    const percentage =
+
+        valid(successes) &&
+
+        valid(runs) &&
+
+        runs > 0 &&
+
+        successes <= runs
+
+            ? successes / runs * 100
+
+            : null;
+
+    const arc = Array.from(
+
+        { length: 21 },
+
+        (_, i) => {
+
+            const angle =
+
+                Math.PI + i * Math.PI / 20;
+
+            return `
+
+                <line
+
+                    x1="${120 + 83 * Math.cos(angle)}"
+
+                    y1="${118 + 83 * Math.sin(angle)}"
+
+                    x2="${120 + 91 * Math.cos(angle)}"
+
+                    y2="${118 + 91 * Math.sin(angle)}"
+
+                    stroke="var(--muted)"
+
+                    stroke-opacity=".55"
+
+                />
+
+            `;
+
+        }
+
+    ).join("");
+
+    return `
+
+        <section class="card chart">
+
+            <h2>Agent performance</h2>
+
+            <div class="muted small">
+
+                Successful runs / total runs
+
+            </div>
+
+            <svg
+
+                class="gauge"
+
+                viewBox="0 0 240 158"
+
+                role="img"
+
+                aria-label="Agent success rate">
+
+                <path
+
+                    class="track"
+
+                    d="M 50 118 A 70 70 0 0 1 190 118"
+
+                    pathLength="100"
+
+                />
+
+                ${percentage !== null ? `
+
+                    <path
+
+                        class="fill"
+
+                        d="M 50 118 A 70 70 0 0 1 190 118"
+
+                        pathLength="100"
+
+                        stroke-dasharray="${percentage} 100"
+
+                        style="--progress: ${percentage}"
+
+                    />
+
+                ` : ""}
+
+                ${arc}
+
+                <text
+
+                    x="120"
+
+                    y="103"
+
+                    font-size="29"
+
+                    font-weight="650">
+
+                    ${percentage === null
+
+                        ? "—"
+
+                        : percentage.toFixed(1) + "%"}
+
+                </text>
+
+                <text
+
+                    x="120"
+
+                    y="125"
+
+                    font-size="11">
+
+                    ${percentage === null
+
+                        ? "Not reported"
+
+                        : "Success rate"}
+
+                </text>
+
+            </svg>
+
+            <div class="muted small">
+
+                ${demo
+
+                    ? "Demo performance"
+
+                    : percentage === null
+
+                        ? "Connect agent execution metrics."
+
+                        : "Based on reported execution counts."}
+
+            </div>
+
+        </section>
+
+    `;
+
+}
+
+
+/* ==============================
+   OVERVIEW
+============================== */
+
+const overview = [
+
+    ["Total users", "total_users"],
+
+    ["Active users", "active_users"],
+
+    ["Blocked users", "blocked_users"],
+
+    ["AI requests", "api_requests"]
+
+];
+
+
+function system() {
+
+    return (
+
+        row(
+
+            "Admin API",
+
+            demo
+
+                ? "Demo"
+
+                : backendReceived
+
+                    ? "Responded"
+
+                    : "Awaiting connection",
+
+            !demo && backendReceived
+
+        ) +
+
+        row(
+
+            "JWT authorization",
+
+            demo
+
+                ? "Demo"
+
+                : backendReceived
+
+                    ? "Verified"
+
+                    : "Awaiting verification",
+
+            !demo && backendReceived
+
+        ) +
+
+        row(
+
+            "User directory",
+
+            demo
+
+                ? "Demo"
+
+                : data.users_error
+
+                    ? "Unavailable"
+
+                    : valid(data.users_total)
+
+                        ? "Connected"
+
+                        : "Awaiting data",
+
+            !demo &&
+
+            !data.users_error &&
+
+            valid(data.users_total)
+
+        ) +
+
+        row(
+
+            "User management",
+
+            data.management_enabled
+
+                ? "Enabled"
+
+                : "Not connected",
+
+            data.management_enabled
+
+        ) +
+
+        row("Gemini API", "Not checked") +
+
+        row("MCP / agents", "Not checked")
+
+    );
+
+}
+
+
+/* ==============================
+   DASHBOARD PAGES
+============================== */
+
+function content() {
+
+    switch (page) {
+
+        case "Overview":
+
+            if (sub === "Activity") {
+
+                return panel(
+
+                    "Recent activity",
+
+                    `<div class="empty">
+
+                        No audit log feed connected.
+
+                     </div>`
+
+                );
+
+            }
+
+            if (sub === "System") {
+
+                return panel(
+
+                    "System status",
+
+                    system()
+
+                );
+
+            }
+
+            return cards(overview) + `
+
+                <div class="middle">
+
+                    ${gauge()}
+
+                    ${chart()}
+
+                </div>
+
+                <div class="lower">
+
+                    ${panel(
+
+                        "System status",
+
+                        system()
+
+                    )}
+
+                    ${panel(
+
+                        "Recent activity",
+
+                        `<div class="empty">
+
+                            No audit log feed connected.
+
+                         </div>`
+
+                    )}
+
+                </div>
+
+            `;
+
+
+        case "Users":
+
+            return cards(
+
+                overview.slice(0, 3)
+
+            ) +
+
+            panel(
+
+                "User management",
+
+                userDirectory(),
+
+                "Manage registered Nexora AI accounts"
+
+            );
+
+
+        case "Analytics":
+
+            return cards([
+
+                ["Conversations", "total_conversations"],
+
+                ["AI requests", "api_requests"],
+
+                ["Active users", "active_users"]
+
+            ]) + `
+
+                <div class="middle">
+
+                    ${gauge()}
+
+                    ${chart()}
+
+                </div>
+
+            `;
+
+
+        case "API Usage":
+
+            return cards([
+
+                ["Requests", "api_requests"],
+
+                ["Input tokens", "input_tokens"],
+
+                ["Output tokens", "output_tokens"],
+
+                ["API errors", "api_errors"]
+
+            ]) +
+
+            chart() +
+
+            panel(
+
+                "Model provider",
+
+                row("Google Gemini", "Configured provider") +
+
+                row("Quota / model", "Not reported")
+
+            );
+
+
+        case "AI Agents":
+
+            return cards([
+
+                ["Agent runs", "agent_runs"],
+
+                ["Successful runs", "agent_successes"],
+
+                ["Failed runs", "agent_failures"],
+
+                ["Tool calls", "tool_calls"]
+
+            ]) + `
+
+                <div class="lower">
+
+                    ${gauge()}
+
+                    ${panel(
+
+                        "Agent workflow",
+
+                        row(
+
+                            "LangGraph orchestration",
+
+                            "Monitoring pending"
+
+                        ) +
+
+                        row(
+
+                            "Tool routing",
+
+                            "Monitoring pending"
+
+                        ) +
+
+                        row(
+
+                            "Execution trace",
+
+                            "Monitoring pending"
+
+                        )
+
+                    )}
+
+                </div>
+
+            `;
+
+
+        case "MCP & Tools":
+
+            return panel(
+
+                "Tool integrations",
+
+                row(
+
+                    "Flight search / Duffel",
+
+                    "Test mode planned"
+
+                ) +
+
+                row(
+
+                    "Movie search / TMDB",
+
+                    "Not checked"
+
+                ) +
+
+                row(
+
+                    "Web search / Brave",
+
+                    "Not checked"
+
+                ) +
+
+                row(
+
+                    "MCP server",
+
+                    "Not checked"
+
+                )
+
+            );
+
+
+        case "Voice":
+
+            return cards([
+
+                ["Voice sessions", "voice_sessions"],
+
+                ["Voice errors", "voice_errors"]
+
+            ]) +
+
+            panel(
+
+                "Voice assistant",
+
+                row(
+
+                    "Browser speech recognition",
+
+                    "Not checked"
+
+                ) +
+
+                row(
+
+                    "Speech synthesis",
+
+                    "Not checked"
+
+                ) +
+
+                row(
+
+                    "Languages",
+
+                    "English / Malayalam planned"
+
+                )
+
+            );
+
+
+        case "Activity Logs":
+
+            return panel(
+
+                "Activity logs",
+
+                `<div class="empty">
+
+                    No audit log feed connected.
+
+                 </div>`
+
+            );
+
+
+        case "Settings":
+
+            return panel(
+
+                "Admin profile",
+
+                row("Name", data.name) +
+
+                row(
+
+                    "Email",
+
+                    data.email || "Not reported"
+
+                )
+
+            ) +
+
+            panel(
+
+                "Configuration",
+
+                row(
+
+                    "AI provider",
+
+                    "Google Gemini"
+
+                ) +
+
+                row(
+
+                    "External transactions",
+
+                    "Test / demo only"
+
+                ) +
+
+                row(
+
+                    "Settings changes",
+
+                    "Not connected"
+
+                )
+
+            );
+
+
+        default:
+
+            return panel(
+
+                "Dashboard",
+
+                `<div class="empty">
+
+                    Page not available.
+
+                 </div>`
+
+            );
+
+    }
+
+}
+
+
+/* ==============================
+   RENDER DASHBOARD
+============================== */
+
+function render() {
+
+    $("nav").innerHTML = pages.map(item => `
+
+        <button
+
+            data-page="${esc(item)}"
+
+            class="${item === page ? "active" : ""}"
+
+            ${item === page
+
+                ? 'aria-current="page"'
+
+                : ""}>
+
+            ${esc(item)}
+
+        </button>
+
+    `).join("");
+
+    $("avatar").textContent = (
+
+        data.name || "A"
+
+    )[0].toUpperCase();
+
+    $("main").innerHTML = `
+
+        <div class="page">
+
+            <div class="head">
+
+                <div>
+
+                    <div class="muted small">
+
+                        Agentic AI control center
+
+                    </div>
+
+                    <h1>
+
+                        ${page === "Overview"
+
+                            ? "Dashboard"
+
+                            : esc(page)}
+
+                    </h1>
+
+                    <div class="muted">
+
+                        Welcome back, ${esc(data.name)}
+
+                    </div>
+
+                </div>
+
+                <div class="filters">
+
+                    <span class="pill">
+
+                        <span class="dot"></span>
+
+                        ${demo
+
+                            ? "Demo preview"
+
+                            : backendReceived
+
+                                ? "Admin authorized"
+
+                                : "Connecting"}
+
+                    </span>
+
+                    ${page !== "Users" ? `
+
+                        <select
+
+                            id="range"
+
+                            aria-label="Usage history date range">
+
+                            <option
+
+                                value="7"
+
+                                ${range === 7 ? "selected" : ""}>
+
+                                Last 7 days
+
+                            </option>
+
+                            <option
+
+                                value="14"
+
+                                ${range === 14 ? "selected" : ""}>
+
+                                Last 14 days
+
+                            </option>
+
+                            <option
+
+                                value="30"
+
+                                ${range === 30 ? "selected" : ""}>
+
+                                Last 30 days
+
+                            </option>
+
+                        </select>
+
+                    ` : ""}
+
+                </div>
+
+            </div>
+
+            ${page === "Overview" ? `
+
+                <div class="tabs">
+
+                    ${["Overview", "Activity", "System"]
+
+                        .map(item => `
+
+                            <button
+
+                                data-sub="${item}"
+
+                                class="${item === sub
+
+                                    ? "active"
+
+                                    : ""}">
+
+                                ${item}
+
+                            </button>
+
+                        `).join("")}
+
+                </div>
+
+            ` : ""}
+
+            ${content()}
+
+        </div>
+
+    `;
+
+    $("foot").textContent = demo
+
+        ? "NEXORA AI · DESIGN PREVIEW · Illustrative data"
+
+        : "NEXORA AI · ADMIN CONTROL CENTER · Test / demo transactions";
+
+    const rangeSelect = $("range");
+
+    if (rangeSelect) {
+
+        rangeSelect.onchange = event => {
+
+            range = Number(event.target.value);
+
+            render();
+
+        };
+
+    }
+
+    const search = $("userSearch");
+
+    if (search) {
+
+        search.oninput = event => {
+
+            filterUsers(event.target.value);
+
+        };
+
+        filterUsers(userQuery);
+
+    }
+
+    const refresh = $("refreshUsers");
+
+    if (refresh) {
+
+        refresh.onclick = () => {
+
+            emitAction("refresh_users");
+
+        };
+
+    }
+
+    updateActionButtons();
+
+    size();
+
+}
+
+
+/* ==============================
+   NAVIGATION
+============================== */
+
+$("nav").onclick = event => {
+
+    const button =
+
+        event.target.closest("[data-page]");
+
+    if (button) {
+
+        page = button.dataset.page;
+
+        sub = "Overview";
+
+        render();
+
+    }
+
+};
+
+
+$("main").onclick = event => {
+
+    const subButton =
+
+        event.target.closest("[data-sub]");
+
+    if (subButton) {
+
+        sub = subButton.dataset.sub;
+
+        render();
+
+        return;
+
+    }
+
+    const button = event.target.closest(
+
+        "[data-user-action]"
+
+    );
+
+    if (!button || !canManage()) {
+
+        return;
+
+    }
+
+    const action = button.dataset.userAction;
+
+    const userId = Number(button.dataset.userId);
+
+    const user = getUser(userId);
+
+    if (!user || user.role !== "USER") {
+
+        return;
+
+    }
+
+    if (action === "delete_user") {
+
+        openDeleteDialog(userId);
+
+        return;
+
+    }
+
+    if (
+
+        action === "block_user" &&
+
+        user.is_active === true
+
+    ) {
+
+        emitAction("block_user", userId);
+
+    }
+
+    else if (
+
+        action === "unblock_user" &&
+
+        user.is_active === false
+
+    ) {
+
+        emitAction("unblock_user", userId);
+
+    }
+
+};
+
+
+/* ==============================
+   THEME ICON
+============================== */
+
+function themeIcon() {
+
+    const dark =
+
+        document.documentElement.dataset.theme === "dark";
+
+    $("theme").innerHTML = dark ? `
+
+        <svg
+
+            viewBox="0 0 24 24"
+
+            fill="none"
+
+            stroke="currentColor"
+
+            stroke-width="1.7">
+
+            <circle cx="12" cy="12" r="4"/>
+
+            <path d="
+
+                M12 2v3
+
+                m0 14v3
+
+                M2 12h3
+
+                m14 0h3
+
+                M5 5l2 2
+
+                m10 10 2 2
+
+                M5 19l2-2
+
+                M17 7l2-2
+
+            "/>
+
+        </svg>
+
+    ` : `
+
+        <svg
+
+            viewBox="0 0 24 24"
+
+            fill="none"
+
+            stroke="currentColor"
+
+            stroke-width="1.7">
+
+            <path d="
+
+                M20 15.5
+
+                A9 9 0 0 1 8.5 4
+
+                9 9 0 1 0 20 15.5Z
+
+            "/>
+
+        </svg>
+
+    `;
+
+}
+
+
+/* ==============================
+   CIRCULAR THEME TRANSITION
+============================== */
+
+$("theme").onclick = async event => {
+
+    const root = document.documentElement;
+
+    const next = root.dataset.theme === "dark"
+
+        ? "light"
+
+        : "dark";
+
+    const change = () => {
+
+        root.dataset.theme = next;
+
+        themeIcon();
+
+    };
+
+    if (
+
+        !document.startViewTransition ||
+
+        matchMedia(
+
+            "(prefers-reduced-motion: reduce)"
+
+        ).matches
+
+    ) {
+
+        change();
+
+        return;
+
+    }
+
+    const rect =
+
+        event.currentTarget.getBoundingClientRect();
+
+    const x = rect.left + rect.width / 2;
+
+    const y = rect.top + rect.height / 2;
+
+    const radius = Math.hypot(
+
+        Math.max(x, innerWidth - x),
+
+        Math.max(y, innerHeight - y)
+
+    );
+
+    try {
+
+        const transition =
+
+            document.startViewTransition(change);
+
+        await transition.ready;
+
+        root.animate(
+
+            {
+
+                clipPath: [
+
+                    `circle(0px at ${x}px ${y}px)`,
+
+                    `circle(${radius}px at ${x}px ${y}px)`
+
+                ]
+
+            },
+
+            {
+
+                duration: 620,
+
+                easing: "cubic-bezier(.2,.65,.25,1)",
+
+                pseudoElement:
+
+                    "::view-transition-new(root)"
+
+            }
+
+        );
+
+    } catch {
+
+        change();
+
+    }
+
+};
+
+
+/* ==============================
+   BACK TO CHAT
+============================== */
+
+$("backToChat").onclick = () => {
+
+    if (
+
+        !embedded ||
+
+        !componentReady ||
+
+        !backendReceived
+
+    ) {
+
+        return;
+
+    }
+
+    send("streamlit:setComponentValue", {
+
+        value: {
+
+            action: "back_to_chat",
+
+            event_id: eventId()
+
+        },
+
+        dataType: "json"
+
+    });
+
+};
+
+
+/* ==============================
+   LOGOUT
+============================== */
+
+$("logout").onclick = () => {
+
+    if (
+
+        !embedded ||
+
+        !componentReady ||
+
+        !backendReceived
+
+    ) {
+
+        return;
+
+    }
+
+    send("streamlit:setComponentValue", {
+
+        value: {
+
+            action: "logout",
+
+            event_id: eventId()
+
+        },
+
+        dataType: "json"
+
+    });
+
+};
+
+
+/* ==============================
+   RECEIVE BACKEND DATA
+============================== */
+
+window.addEventListener("message", event => {
+
+    if (
+
+        event.source !== window.parent ||
+
+        event.data?.type !== "streamlit:render"
+
+    ) {
+
+        return;
+
+    }
+
+    const incoming = event.data.args?.data;
+
+    if (!incoming || typeof incoming !== "object") {
+
+        return;
+
+    }
+
+    demo = false;
+
+    backendReceived = true;
+
+    pendingAction = false;
+
+    closeDeleteDialog();
+
+    data = {
+
+        name: String(
+
+            incoming.name || "Administrator"
+
+        ),
+
+        email: String(
+
+            incoming.email || ""
+
+        ),
+
+        metrics:
+
+            incoming.metrics &&
+
+            typeof incoming.metrics === "object"
+
+                ? incoming.metrics
+
+                : {},
+
+        usage_history: Array.isArray(
+
+            incoming.usage_history
+
+        )
+
+            ? incoming.usage_history
+
+            : [],
+
+        users: Array.isArray(
+
+            incoming.users
+
+        )
+
+            ? incoming.users.filter(
+
+                user =>
+
+                    user &&
+
+                    typeof user === "object" &&
+
+                    Number.isSafeInteger(user.id) &&
+
+                    user.id > 0 &&
+
+                    typeof user.is_active === "boolean"
+
+              )
+
+            : [],
+
+        users_total:
+
+            Number.isSafeInteger(incoming.users_total) &&
+
+            incoming.users_total >= 0
+
+                ? incoming.users_total
+
+                : null,
+
+        users_offset:
+
+            incoming.users_offset ?? 0,
+
+        users_limit:
+
+            incoming.users_limit ?? 100,
+
+        users_error:
+
+            incoming.users_error
+
+                ? String(incoming.users_error)
+
+                : null,
+
+        management_enabled:
+
+            incoming.management_enabled === true
+
+    };
+
+    render();
+
+});
+
+
+/* ==============================
+   INITIALIZE
+============================== */
+
+if (embedded) {
+
+    send("streamlit:componentReady", {
+
+        apiVersion: 1
+
+    });
+
+    componentReady = true;
+
+}
+
+themeIcon();
+
+render();
+
+
+/* RESPONSIVE IFRAME HEIGHT */
+
+if (typeof ResizeObserver !== "undefined") {
+
+    new ResizeObserver(size).observe($("app"));
+
+}
+
+size();
+
+</script>
+
+</body>
+
+</html>

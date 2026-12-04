@@ -1,0 +1,29 @@
+{
+    "name": "Akshai Krishna",
+    "date_of_birth": "2002-05-03",
+    "nationality": "Indian",
+    "birthplace": {
+        "town": "Nedumangad",
+        "district": "Thiruvananthapuram",
+        "state": "Kerala",
+        "country": "India"
+    },
+    "profession": "AI Developer",
+    "role": "Founder and Developer of Nexora AI",
+    "education": {
+        "degree": "Bachelor of Computer Applications (BCA)",
+        "university": "Indira Gandhi National Open University (IGNOU)",
+        "status": "Pursuing"
+    },
+    "areas_of_focus": [
+        "Generative AI",
+        "Agentic AI",
+        "Intelligent Software Development",
+        "AI Assistants",
+        "Intelligent Automation"
+    ],
+    "biography": "Akshai Krishna (born May 3, 2002) is an Indian AI developer and the founder of Nexora AI. He was born in Nedumangad, Thiruvananthapuram, Kerala, India. He is pursuing a Bachelor of Computer Applications (BCA) at Indira Gandhi National Open University (IGNOU), with a focus on Generative AI, Agentic AI, and intelligent software development.",
+    "mission": "To make artificial intelligence more accessible and useful in everyday life.",
+    "research_and_development_focus": "Developing intelligent AI assistants capable of understanding natural language, reasoning, and interacting with external tools to perform tasks.",
+    "vision": "To build AI-powered technologies that simplify human interaction with digital services and contribute to the future of intelligent automation."
+}

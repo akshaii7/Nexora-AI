@@ -1,0 +1,54 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Private keys and secrets
+*.pem
+*.key
+secrets.toml
+
+# Python cache
+__pycache__/
+*.py[cod]
+.mypy_cache/
+
+# Testing
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Logs
+*.log
+logs/
+
+# Backup files
+*.bak
+*.bak.*
+*.backup
+*.before_*
+
+# Editor and AI tools
+.vscode/
+.claude/
+.agents/
+.idea/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Build files
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-primary: #06070c;
+      --bg-card: #0d1018;
+      --bg-pill: #151824;
+      --bg-pill-hover: #1e2233;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #f4f5f9;
+      --text-secondary: #8a8f9e;
+      --text-muted: #525768;
+      --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #wave-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .brand-logo {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .version-tag {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: #7c8192;
+      user-select: none;
+    }
+
+    .menu-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-subtle);
+      color: #ffffff;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 8, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sidebar-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 300px;
+      max-width: 85vw;
+      background: rgba(11, 13, 21, 0.96);
+      backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border-subtle);
+      z-index: 40;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(100%);
+      transition: transform 0.35s var(--transition-smooth);
+    }
+
+    .sidebar-drawer.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin: 20px 0 10px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .workspace {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px 56px;
+      transition: all 0.4s var(--transition-smooth);
+    }
+
+    .workspace.has-messages {
+      justify-content: flex-end;
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .workspace.has-messages .hero-header {
+      display: none;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 4.2vw, 42px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .chat-stream {
+      width: 100%;
+      max-width: 780px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 4px 24px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: #26293a transparent;
+    }
+
+    .workspace.has-messages .chat-stream {
+      display: flex;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      animation: msgFadeIn 0.3s var(--transition-smooth);
+    }
+
+    @keyframes msgFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      background: #161926;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 18px;
+      border-radius: 18px 18px 4px 18px;
+      font-size: 14.5px;
+      line-height: 1.55;
+    }
+
+    .msg-row.ai {
+      align-self: flex-start;
+      background: rgba(13, 16, 24, 0.9);
+      border: 1px solid rgba(124, 93, 250, 0.25);
+      padding: 14px 18px;
+      border-radius: 18px 18px 18px 4px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: #8b6eff;
+      margin-bottom: 4px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .chat-box-wrapper {
+      width: 100%;
+      max-width: 780px;
+      position: relative;
+      border-radius: 24px;
+      padding: 1.5px;
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+      --cursor-x: 50%;
+      --cursor-y: 50%;
+      --hover-opacity: 0;
+    }
+
+    .chat-box-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      background: radial-gradient(
+        260px circle at var(--cursor-x) var(--cursor-y),
+        var(--edge-color, rgba(255, 90, 31, 0.9)),
+        rgba(124, 93, 250, 0.3) 45%,
+        transparent 75%
+      );
+      opacity: var(--hover-opacity);
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .chat-box-wrapper::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 25px;
+      background: radial-gradient(
+        280px circle at var(--cursor-x) var(--cursor-y),
+        var(--edge-ambient, rgba(255, 90, 31, 0.28)),
+        transparent 70%
+      );
+      filter: blur(12px);
+      opacity: var(--hover-opacity);
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .chat-box-wrapper.is-typing {
+      background: linear-gradient(
+        120deg,
+        rgba(139, 110, 255, 0.6),
+        rgba(56, 189, 248, 0.65),
+        rgba(167, 139, 250, 0.6)
+      );
+      background-size: 220% 220%;
+      animation: borderFlow 2.6s ease infinite;
+    }
+
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .chat-box {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-card);
+      border-radius: 22.5px;
+      padding: 18px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chat-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: none;
+      min-height: 28px;
+      max-height: 140px;
+    }
+
+    .chat-input::placeholder {
+      color: #6b7082;
+    }
+
+    .chat-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-circle-btn:hover {
+      background: var(--bg-pill-hover);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .pill-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: #d8dce8;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-pill-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .pill-btn.active-toggle {
+      border-color: rgba(124, 93, 250, 0.5);
+      background: rgba(124, 93, 250, 0.14);
+      color: #e9e4ff;
+    }
+
+    .mode-dropdown-container {
+      position: relative;
+    }
+
+    .mode-menu {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      width: 220px;
+      background: #121522;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+      pointer-events: none;
+      transition: all 0.22s var(--transition-smooth);
+      z-index: 50;
+    }
+
+    .mode-menu.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .mode-option {
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.15s ease;
+    }
+
+    .mode-option:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .mode-option.selected {
+      background: rgba(124, 93, 250, 0.18);
+    }
+
+    .mode-option-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-option-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #3b82f6 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(139, 92, 246, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .send-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 6px 24px rgba(139, 92, 246, 0.68);
+    }
+
+    .footer-label {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      z-index: 10;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* VOICE MODE OVERLAY */
+    .voice-overlay {
+      position: fixed;
+      inset: 0;
+      background: #07080f;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 32px 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.02);
+      transition: opacity 0.35s ease, transform 0.35s var(--transition-smooth), visibility 0.35s;
+    }
+
+    .voice-overlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .voice-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .voice-top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .voice-status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: #a5b4fc;
+      text-transform: uppercase;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #818cf8;
+      box-shadow: 0 0 10px #818cf8;
+      animation: dotPulse 1.8s infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .voice-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .voice-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+    }
+
+    #particle-sphere-canvas {
+      width: 320px;
+      height: 320px;
+      max-width: 72vw;
+      max-height: 72vw;
+    }
+
+    .voice-heading {
+      font-size: 26px;
+      font-weight: 500;
+      color: #f8fafc;
+      margin-top: 8px;
+      letter-spacing: -0.015em;
+      text-align: center;
+    }
+
+    .voice-subtext {
+      font-size: 13.5px;
+      color: #7c849b;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .voice-bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .voice-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .v-btn {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .v-btn-mute { background: #161822; color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.09); }
+    .v-btn-mute.muted { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .v-btn-start { background: #e4ddff; color: #090a10; font-weight: 600; padding: 0 28px; }
+    .v-btn-end { background: #361a22; color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.25); }
+
+    .voice-footer-note {
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: #4e566e;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: #141724;
+      border: 1px solid rgba(124, 93, 250, 0.55);
+      color: #f8fafc;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 120;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  
+    .thinking-text span {
+        animation: thinkingPulse 1.4s infinite;
+    }
+
+    .thinking-text span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .thinking-text span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes thinkingPulse {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 1; }
+    }
+
+    .send-btn:disabled {
+        opacity: 0.4;
+        cursor: wait;
+        transform: none;
+    }
+
+    .msg-row {
+        flex-shrink: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .chat-box-wrapper {
+        flex-shrink: 0;
+    }
+
+    .chat-stream {
+        min-height: 0;
+    }
+
+</style>
+
+<style id="nx-canvas-fix">
+
+html, body {
+    background: #06070c !important;
+}
+
+#wave-canvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 1 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+    pointer-events: none !important;
+}
+
+.workspace {
+    position: relative !important;
+    background: transparent !important;
+    z-index: 10 !important;
+}
+
+</style>
+
+
+<style id="nx-chat-history-style">
+
+.sidebar-drawer {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #26293a transparent;
+}
+
+.conversation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 320px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #26293a transparent;
+}
+
+.conversation-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+}
+
+.conversation-item:hover {
+    background: rgba(255,255,255,0.06);
+    color: #ffffff;
+}
+
+.conversation-item.active {
+    background: rgba(124,93,250,0.13);
+    border-color: rgba(124,93,250,0.3);
+    color: #e9e4ff;
+}
+
+.conversation-item:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.conversation-icon {
+    flex-shrink: 0;
+    color: #9d8bff;
+    font-size: 15px;
+}
+
+.conversation-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-empty {
+    padding: 12px;
+    font-size: 12px;
+    color: #8a8f9e;
+    line-height: 1.6;
+}
+
+</style>
+
+
+<style id="nx-history-actions-style">
+
+.conversation-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    border-radius: 10px;
+}
+
+.conversation-row:hover {
+    background: rgba(255,255,255,0.04);
+}
+
+.conversation-row .conversation-item {
+    flex: 1;
+    min-width: 0;
+}
+
+.history-more-btn {
+    width: 30px;
+    height: 32px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #8a8f9e;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.history-more-btn:hover {
+    color: #ffffff;
+    background: rgba(255,255,255,0.08);
+}
+
+.history-action-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: #171a26;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 12px;
+    padding: 5px;
+    margin-bottom: 6px;
+    animation: historyMenuIn 0.18s ease;
+}
+
+.history-action-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 10px 12px;
+    text-align: left;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.history-action-btn:hover {
+    background: rgba(255,255,255,0.07);
+}
+
+.history-action-btn.danger {
+    color: #f87171;
+}
+
+.history-action-btn.danger:hover {
+    background: rgba(239,68,68,0.10);
+}
+
+.history-more-btn:disabled,
+.history-action-btn:disabled {
+    opacity: 0.45;
+    cursor: wait;
+}
+
+@keyframes historyMenuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+
+</head>
+<body>
+
+  <canvas id="wave-canvas"></canvas>
+  <div class="toast" id="toast"></div>
+
+  <header class="topbar">
+    <div class="brand-logo">
+      <svg width="26" height="18" viewBox="0 0 32 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 3L16 11L2 19V3Z" stroke="#9d8bff" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M30 3L16 11L30 19V3Z" stroke="#7c68f5" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M2 3L30 19M30 3L2 19" stroke="#b5a6ff" stroke-width="1.3" stroke-opacity="0.8"/>
+      </svg>
+      <span>NEXORA AI</span>
+    </div>
+
+    <div class="topbar-right">
+      <span class="version-tag">V.01</span>
+      <button class="menu-btn" id="menu-open-btn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <aside class="sidebar-drawer" id="sidebar-drawer">
+    <div>
+      <div class="sidebar-header">
+        <div class="brand-logo" style="font-size: 14px;">
+          <svg width="22" height="15" viewBox="0 0 32 22" fill="none">
+            <path d="M2 3L16 11L2 19V3Z" stroke="#9d8bff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M30 3L16 11L30 19V3Z" stroke="#7c68f5" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <span>NEXORA AI</span>
+        </div>
+        <button class="menu-btn" id="menu-close-btn" aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      
+      <div class="sidebar-section-title">
+        Chat History
+      </div>
+
+      <div
+        id="conversation-list"
+        class="conversation-list"
+      >
+        <div class="history-empty">
+          Loading conversations...
+        </div>
+      </div>
+
+<div class="sidebar-section-title">Example Prompts</div>
+      <div class="history-item" onclick="loadSamplePrompt('Find Malayalam sci-fi movies on TMDB')">🎬 Malayalam sci-fi movies (TMDB MCP)</div>
+      <div class="history-item" onclick="loadSamplePrompt('Search test flights from Kochi to Dubai next Friday')">✈️ Kochi → Dubai test flights (Duffel)</div>
+      <div class="history-item" onclick="loadSamplePrompt('Summarize unread emails from Gmail')">📧 Summarize unread Gmail threads</div>
+
+      <div class="sidebar-section-title">Workspace Tools</div>
+      <div class="history-item" onclick="openVoiceMode()">🎙️ Live Voice Assistant</div>
+      <div class="history-item" onclick="resetChat()">✨ New Chat Session</div>
+    </div>
+  </aside>
+
+  <main class="workspace" id="workspace">
+    <div class="hero-header">
+      <h1 class="hero-title">What can I help you with?</h1>
+      <p class="hero-subtitle">Your intelligent assistant.</p>
+    </div>
+
+    <div class="chat-stream" id="chat-stream"></div>
+
+    <div class="chat-box-wrapper" id="chat-box-wrapper">
+      <div class="chat-box">
+        <textarea
+          id="chat-input"
+          class="chat-input"
+          rows="1"
+          placeholder="Ask anything..."
+        ></textarea>
+
+        <div class="chat-toolbar">
+          <div class="toolbar-left">
+            <button class="icon-circle-btn" title="Attach context or tool" onclick="showToast('Tool attachment menu ready (Gmail / File / Search)')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+
+            <button class="pill-btn" id="normal-toggle-btn" onclick="toggleNormalPill()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="8" r="3"></circle>
+                <circle cx="8" cy="15" r="3"></circle>
+                <circle cx="16" cy="15" r="3"></circle>
+              </svg>
+              <span id="normal-pill-label">Normal</span>
+            </button>
+
+            <div class="mode-dropdown-container">
+              <button class="pill-btn" id="mode-dropdown-btn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="12" cy="8" r="3"></circle>
+                  <circle cx="8" cy="15" r="3"></circle>
+                  <circle cx="16" cy="15" r="3"></circle>
+                </svg>
+                <span id="selected-mode-text">DeepThink</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+
+              <div class="mode-menu" id="mode-menu">
+                <div class="mode-option selected" data-mode="DeepThink">
+                  <div class="mode-option-title">DeepThink <span>✓</span></div>
+                  <div class="mode-option-desc">Multi-step LangGraph reasoning</div>
+                </div>
+                <div class="mode-option" data-mode="Quick Answer">
+                  <div class="mode-option-title">Quick Answer</div>
+                  <div class="mode-option-desc">Fast, direct Gemini response</div>
+                </div>
+                <div class="mode-option" data-mode="Balanced">
+                  <div class="mode-option-title">Balanced</div>
+                  <div class="mode-option-desc">Everyday chat & tool routing</div>
+                </div>
+                <div class="mode-option" data-mode="Research">
+                  <div class="mode-option-title">Research</div>
+                  <div class="mode-option-desc">Research tools - coming soon</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <button type="button" class="pill-btn" id="voice-open-btn" onclick="openVoiceMode()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="6" y1="9" x2="6" y2="15"></line>
+                <line x1="10" y1="6" x2="10" y2="18"></line>
+                <line x1="14" y1="8" x2="14" y2="16"></line>
+                <line x1="18" y1="10" x2="18" y2="14"></line>
+              </svg>
+              <span>Voice</span>
+            </button>
+
+            <button type="button" class="send-btn" id="send-btn" aria-label="Send message">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.993.993 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="footer-label">NEXORA AI · V.01</div>
+
+  <!-- VOICE MODE OVERLAY -->
+  <section class="voice-overlay" id="voice-overlay" aria-hidden="true">
+    <div class="voice-topbar">
+      <div class="brand-logo" style="font-size: 14px;">
+        <svg width="22" height="15" viewBox="0 0 32 22" fill="none">
+          <path d="M2 3L16 11L2 19V3Z" stroke="#9d8bff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M30 3L16 11L30 19V3Z" stroke="#7c68f5" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M2 3L30 19M30 3L2 19" stroke="#b5a6ff" stroke-width="1.3" stroke-opacity="0.8"/>
+        </svg>
+        <span>NEXORA AI</span>
+      </div>
+
+      <div class="voice-top-right">
+        <div class="voice-status-badge">
+          <span class="pulse-dot" id="voice-dot"></span>
+          <span id="voice-badge-text">VOICE MODE</span>
+        </div>
+        <button type="button" class="voice-close-btn" id="voice-close-btn" onclick="closeVoiceMode()" aria-label="Close voice mode">✕</button>
+      </div>
+    </div>
+
+    <div class="voice-center">
+      <canvas id="particle-sphere-canvas"></canvas>
+      <div class="voice-heading" id="voice-heading">Ready to talk</div>
+      <div class="voice-subtext" id="voice-subtext">Tap Start conversation to begin</div>
+    </div>
+
+    <div class="voice-bottom-area">
+      <div class="voice-controls">
+        <button type="button" class="v-btn v-btn-mute" id="voice-mute-btn">Mute</button>
+        <button type="button" class="v-btn v-btn-start" id="voice-start-btn">Start conversation</button>
+        <button type="button" class="v-btn v-btn-end" id="voice-end-btn">End</button>
+      </div>
+      <div class="voice-footer-note">NEXORA VOICE ASSISTANT</div>
+    </div>
+  </section>
+
+  <script>
+    let USER_STATE = {"loggedIn": false, "name": "Guest User", "email": "", "initials": "GU"};
+
+    /* 1. TWISTED PURPLE-VIOLET-BLUE RIBBON WAVES */
+    const waveCanvas = document.getElementById('wave-canvas');
+    const wCtx = waveCanvas.getContext('2d');
+    let width = waveCanvas.width = window.innerWidth;
+    let height = waveCanvas.height = window.innerHeight;
+
+    let wavePhase = 0;
+    let scrollBoost = 0;
+    let pointerOffsetY = 0;
+
+    window.addEventListener('resize', () => {
+      width = waveCanvas.width = window.innerWidth;
+      height = waveCanvas.height = window.innerHeight;
+    });
+
+    window.addEventListener('wheel', (e) => {
+      scrollBoost += Math.abs(e.deltaY) * 0.0007;
+    }, { passive: true });
+
+    window.addEventListener('pointermove', (e) => {
+      const normY = (e.clientY / window.innerHeight) - 0.5;
+      pointerOffsetY += (normY * 26 - pointerOffsetY) * 0.08;
+    }, { passive: true });
+
+    function drawTwistedRibbonWaves() {
+      const canvasWidth = Math.max(1, window.innerWidth);
+      const canvasHeight = Math.max(1, window.innerHeight);
+
+      if (width !== canvasWidth || height !== canvasHeight) {
+        width = waveCanvas.width = canvasWidth;
+        height = waveCanvas.height = canvasHeight;
+      }
+
+      wCtx.clearRect(0, 0, width, height);
+      wCtx.fillStyle = '#06070c';
+      wCtx.fillRect(0, 0, width, height);
+
+      const strandCount = 30;
+      const startX = width * 0.02;
+      const endX = width * 0.98;
+      const spanX = endX - startX;
+      const baseY = height * 0.53;
+
+      for (let i = 0; i < strandCount; i++) {
+        const u = (i / (strandCount - 1)) * 2 - 1;
+        const normIndex = i / (strandCount - 1);
+
+        wCtx.beginPath();
+        const strokeGrad = wCtx.createLinearGradient(startX, baseY, endX, baseY);
+        const edgeFade = 0.24 + (1 - Math.abs(u) * 0.52) * 0.54;
+        strokeGrad.addColorStop(0, `rgba(108, 76, 224, ${edgeFade * 0.65})`);
+        strokeGrad.addColorStop(0.45, `rgba(156, 124, 255, ${edgeFade * 0.95})`);
+        strokeGrad.addColorStop(0.55, `rgba(139, 130, 255, ${edgeFade})`);
+        strokeGrad.addColorStop(0.82, `rgba(88, 114, 235, ${edgeFade * 0.78})`);
+        strokeGrad.addColorStop(1, `rgba(59, 130, 246, ${edgeFade * 0.45})`);
+
+        wCtx.strokeStyle = strokeGrad;
+        wCtx.lineWidth = 1.2;
+
+        const steps = 150;
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const x = startX + t * spanX;
+
+          const leftArch = -Math.sin(t * Math.PI * 1.35) * (height * 0.13);
+          const rightPeak = -Math.pow(Math.sin(Math.max(0, (t - 0.42) / 0.58) * Math.PI), 1.45) * (height * 0.27);
+          const centerDip = Math.exp(-Math.pow((t - 0.46) / 0.14, 2)) * (height * 0.05);
+
+          const flowMotion = Math.sin(t * 5.0 - wavePhase + normIndex * 0.35) * 14
+                           + Math.cos(t * 3.0 + wavePhase * 0.7) * 8
+                           + pointerOffsetY * Math.sin(t * Math.PI);
+
+          const spineY = baseY + leftArch + rightPeak + centerDip + flowMotion;
+
+          const twistAngle = (t - 0.47) * 3.25 + Math.sin(wavePhase * 0.6) * 0.12;
+          const spreadRadius = (height * 0.145) * (0.13 + 0.87 * Math.abs(Math.sin(twistAngle)));
+          const twistSign = Math.cos(twistAngle);
+
+          const y = spineY + u * spreadRadius * twistSign;
+
+          if (s === 0) wCtx.moveTo(x, y);
+          else wCtx.lineTo(x, y);
+        }
+        wCtx.stroke();
+      }
+
+      wavePhase += 0.014 + scrollBoost * 0.08;
+      scrollBoost *= 0.9;
+      requestAnimationFrame(drawTwistedRibbonWaves);
+    }
+    drawTwistedRibbonWaves();
+
+    /* 2. CHAT BOX CURSOR-REACTIVE EDGE LIGHTING */
+    const chatBoxWrapper = document.getElementById('chat-box-wrapper');
+
+    window.addEventListener('pointermove', (e) => {
+      const rect = chatBoxWrapper.getBoundingClientRect();
+      const pad = 36;
+      const isNearBox = (
+        e.clientX >= rect.left - pad &&
+        e.clientX <= rect.right + pad &&
+        e.clientY >= rect.top - pad &&
+        e.clientY <= rect.bottom + pad
+      );
+
+      if (isNearBox) {
+        const relX = e.clientX - rect.left;
+        const relY = e.clientY - rect.top;
+        const normX = Math.max(0, Math.min(1, relX / rect.width));
+
+        chatBoxWrapper.style.setProperty('--cursor-x', `${relX.toFixed(1)}px`);
+        chatBoxWrapper.style.setProperty('--cursor-y', `${relY.toFixed(1)}px`);
+        chatBoxWrapper.style.setProperty('--hover-opacity', '1');
+
+        if (normX < 0.5) {
+          chatBoxWrapper.style.setProperty('--edge-color', 'rgba(255, 90, 31, 0.95)');
+          chatBoxWrapper.style.setProperty('--edge-ambient', 'rgba(255, 90, 31, 0.3)');
+        } else {
+          chatBoxWrapper.style.setProperty('--edge-color', 'rgba(56, 189, 248, 0.95)');
+          chatBoxWrapper.style.setProperty('--edge-ambient', 'rgba(37, 99, 235, 0.3)');
+        }
+      } else {
+        chatBoxWrapper.style.setProperty('--hover-opacity', '0');
+      }
+    });
+
+    /* 3. SIDEBAR, DROPDOWN & AUTH-GATED CHAT */
+    const sidebarDrawer = document.getElementById('sidebar-drawer');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+    document.getElementById('menu-open-btn').onclick = () => {
+      sidebarDrawer.classList.add('open');
+      sidebarBackdrop.classList.add('open');
+    };
+
+    const closeSidebar = () => {
+      sidebarDrawer.classList.remove('open');
+      sidebarBackdrop.classList.remove('open');
+    };
+
+    document.getElementById('menu-close-btn').onclick = closeSidebar;
+    sidebarBackdrop.onclick = closeSidebar;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    let normalSearchActive = false;
+    function toggleNormalPill() {
+      normalSearchActive = !normalSearchActive;
+      const btn = document.getElementById('normal-toggle-btn');
+      const label = document.getElementById('normal-pill-label');
+      btn.classList.toggle('active-toggle', normalSearchActive);
+      label.textContent = normalSearchActive ? 'Web Tools On' : 'Normal';
+      showToast(normalSearchActive ? 'External tools integration coming soon' : 'Standard Chat mode');
+    }
+
+    const modeDropdownBtn = document.getElementById('mode-dropdown-btn');
+    const modeMenu = document.getElementById('mode-menu');
+    const selectedModeText = document.getElementById('selected-mode-text');
+    let currentAIMode = 'DeepThink';
+
+    modeDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      modeMenu.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.mode-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.mode-option').forEach(o => {
+          o.classList.remove('selected');
+          o.querySelector('.mode-option-title').innerHTML = o.dataset.mode;
+        });
+        opt.classList.add('selected');
+        currentAIMode = opt.dataset.mode;
+        opt.querySelector('.mode-option-title').innerHTML = `${currentAIMode} <span>✓</span>`;
+        selectedModeText.textContent = currentAIMode;
+        modeMenu.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('click', () => modeMenu.classList.remove('open'));
+
+    const chatInput = document.getElementById('chat-input');
+    const workspace = document.getElementById('workspace');
+    const chatStream = document.getElementById('chat-stream');
+    let typingTimeout;
+
+    chatInput.addEventListener('input', () => {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 140) + 'px';
+
+      chatBoxWrapper.classList.add('is-typing');
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        chatBoxWrapper.classList.remove('is-typing');
+      }, 900);
+    });
+
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    document.getElementById('send-btn').addEventListener('click', sendMessage);
+
+
+    let pendingRequest = null;
+    let componentReady = false;
+    let serverMessages = [];
+
+    function sendToStreamlit(type, extra = {}) {
+
+        window.parent.postMessage({
+            isStreamlitMessage: true,
+            type: type,
+            ...extra
+        }, "*");
+
+    }
+
+    function createEventId() {
+
+        return crypto.randomUUID
+            ? crypto.randomUUID()
+            : Date.now() + "-" + Math.random();
+
+    }
+
+    function setLoading(active) {
+
+        document.getElementById("send-btn").disabled = active;
+
+        chatInput.disabled = active;
+
+        chatBoxWrapper.classList.toggle(
+            "is-typing",
+            active
+        );
+
+    }
+
+    function appendMessage(role, text) {
+
+        workspace.classList.add("has-messages");
+
+        const div = document.createElement("div");
+
+        div.className = "msg-row " + role;
+
+        if (role === "ai") {
+
+            const meta = document.createElement("div");
+
+            meta.className = "msg-meta";
+
+            meta.textContent = "NEXORA AI";
+
+            div.appendChild(meta);
+
+        }
+
+        const content = document.createElement("div");
+
+        content.textContent = text;
+
+        content.style.whiteSpace = "pre-wrap";
+
+        content.style.overflowWrap = "anywhere";
+
+        div.appendChild(content);
+
+        chatStream.appendChild(div);
+
+        chatStream.scrollTop = chatStream.scrollHeight;
+
+    }
+
+    function renderMessages(messages) {
+
+        chatStream.innerHTML = "";
+
+        workspace.classList.toggle(
+            "has-messages",
+            messages.length > 0
+        );
+
+        messages.forEach(message => {
+
+            appendMessage(
+                message.role === "user" ? "user" : "ai",
+                message.content
+            );
+
+        });
+
+    }
+
+    function sendMessage() {
+
+        const text = chatInput.value.trim();
+
+        if (!text || pendingRequest) return;
+
+        if (!componentReady) {
+
+            showToast("Connecting to Nexora AI...");
+            return;
+
+        }
+
+        if (!USER_STATE.loggedIn) {
+
+            showToast("Please log in to use Nexora AI.");
+            return;
+
+        }
+
+        if (text.length > 10000) {
+
+            showToast("Message is too long.");
+            return;
+
+        }
+
+        pendingRequest = {
+            type: "send_message",
+            baseline: serverMessages.length,
+            text: text
+        };
+
+        appendMessage("user", text);
+
+        chatInput.value = "";
+
+        chatInput.style.height = "28px";
+
+        const thinking = document.createElement("div");
+
+        thinking.id = "thinking-message";
+
+        thinking.className = "msg-row ai";
+
+        thinking.innerHTML = `
+            <div class="msg-meta">NEXORA AI</div>
+            <div class="thinking-text">
+                Thinking
+                <span>.</span><span>.</span><span>.</span>
+            </div>
+        `;
+
+        chatStream.appendChild(thinking);
+
+        chatStream.scrollTop = chatStream.scrollHeight;
+
+        setLoading(true);
+
+        sendToStreamlit("streamlit:setComponentValue", {
+
+            value: {
+
+                action: "send_message",
+
+                message: text,
+
+                event_id: createEventId()
+
+            },
+
+            dataType: "json"
+
+        });
+
+    }
+
+    
+
+function renderConversationHistory(
+    conversations,
+    activeId,
+    historyError
+) {
+
+    const container = document.getElementById(
+        "conversation-list"
+    );
+
+    container.replaceChildren();
+
+    if (
+        !USER_STATE.loggedIn
+        || historyError
+        || !conversations.length
+    ) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "history-empty";
+
+        empty.textContent = !USER_STATE.loggedIn
+            ? "Log in to view your chats."
+            : historyError || "No conversations yet.";
+
+        container.appendChild(empty);
+
+        return;
+    }
+
+    conversations.forEach(conversation => {
+
+        if (
+            !Number.isInteger(conversation.id)
+            || conversation.id <= 0
+        ) return;
+
+        const row = document.createElement("div");
+
+        row.className = "conversation-row";
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "conversation-item";
+
+        button.disabled = Boolean(pendingRequest);
+
+        if (conversation.id === activeId) {
+            button.classList.add("active");
+        }
+
+        const icon = document.createElement("span");
+
+        icon.className = "conversation-icon";
+
+        icon.textContent = "◇";
+
+        const title = document.createElement("span");
+
+        title.className = "conversation-title";
+
+        title.textContent = conversation.title
+            || "New Chat";
+
+        button.title = title.textContent;
+
+        button.appendChild(icon);
+
+        button.appendChild(title);
+
+        button.addEventListener("click", () => {
+
+            openConversation(conversation.id);
+
+        });
+
+        // Three-dot menu button
+
+        const more = document.createElement("button");
+
+        more.type = "button";
+
+        more.className = "history-more-btn";
+
+        more.textContent = "⋯";
+
+        more.setAttribute(
+            "aria-label",
+            "Conversation options"
+        );
+
+        more.disabled = Boolean(pendingRequest);
+
+        more.addEventListener("click", event => {
+
+            event.stopPropagation();
+
+            if (pendingRequest) return;
+
+            const existing = row.nextElementSibling;
+
+            const wasOpen = existing &&
+                existing.classList.contains(
+                    "history-action-menu"
+                );
+
+            document.querySelectorAll(
+                ".history-action-menu"
+            ).forEach(menu => menu.remove());
+
+            if (wasOpen) return;
+
+            const menu = document.createElement("div");
+
+            menu.className = "history-action-menu";
+
+            // Rename button
+
+            const rename = document.createElement("button");
+
+            rename.type = "button";
+
+            rename.className = "history-action-btn";
+
+            rename.textContent = "✎  Rename";
+
+            rename.addEventListener("click", () => {
+
+                renameHistoryConversation(
+                    conversation.id,
+                    conversation.title
+                );
+
+            });
+
+            // Delete button
+
+            const remove = document.createElement("button");
+
+            remove.type = "button";
+
+            remove.className =
+                "history-action-btn danger";
+
+            remove.textContent = "⌫  Delete";
+
+            remove.addEventListener("click", () => {
+
+                deleteHistoryConversation(
+                    conversation.id
+                );
+
+            });
+
+            menu.appendChild(rename);
+
+            menu.appendChild(remove);
+
+            row.after(menu);
+
+        });
+
+        row.appendChild(button);
+
+        row.appendChild(more);
+
+        container.appendChild(row);
+
+    });
+
+}
+
+
+// ==========================================
+// SEND HISTORY ACTION TO STREAMLIT
+// ==========================================
+
+function sendHistoryAction(action, data) {
+
+    if (
+        !componentReady
+        || pendingRequest
+        || !USER_STATE.loggedIn
+    ) return;
+
+    const eventId = createEventId();
+
+    pendingRequest = {
+
+        type: action,
+
+        eventId: eventId
+
+    };
+
+    document.querySelectorAll(
+        ".history-action-menu"
+    ).forEach(menu => menu.remove());
+
+    document.querySelectorAll(
+        ".conversation-item, .history-more-btn"
+    ).forEach(button => {
+
+        button.disabled = true;
+
+    });
+
+    setLoading(true);
+
+    sendToStreamlit(
+        "streamlit:setComponentValue",
+        {
+
+            value: {
+
+                action: action,
+
+                event_id: eventId,
+
+                ...data
+
+            },
+
+            dataType: "json"
+
+        }
+    );
+
+}
+
+
+// ==========================================
+// RENAME CONVERSATION
+// ==========================================
+
+function renameHistoryConversation(
+    conversationId,
+    currentTitle
+) {
+
+    if (pendingRequest) return;
+
+    const value = window.prompt(
+        "Rename conversation",
+        currentTitle || "New Chat"
+    );
+
+    if (value === null) return;
+
+    const title = value.trim();
+
+    if (!title || title.length > 255) {
+
+        showToast(
+            "Enter a title between 1 and 255 characters."
+        );
+
+        return;
+    }
+
+    if (title === currentTitle) return;
+
+    sendHistoryAction(
+        "rename_conversation",
+        {
+
+            conversation_id: conversationId,
+
+            title: title
+
+        }
+    );
+
+}
+
+
+// ==========================================
+// DELETE CONVERSATION
+// ==========================================
+
+function deleteHistoryConversation(
+    conversationId
+) {
+
+    if (pendingRequest) return;
+
+    const confirmed = window.confirm(
+        "Permanently delete this conversation and all its messages?"
+    );
+
+    if (!confirmed) return;
+
+    sendHistoryAction(
+        "delete_conversation",
+        {
+
+            conversation_id: conversationId,
+
+            confirmed: true
+
+        }
+    );
+
+}
+
+function openConversation(conversationId) {
+
+    if (!componentReady || pendingRequest) return;
+
+    if (!USER_STATE.loggedIn) {
+
+        showToast("Please log in first.");
+
+        return;
+
+    }
+
+    if (
+        !Number.isInteger(conversationId)
+        || conversationId <= 0
+    ) return;
+
+    const eventId = createEventId();
+
+    pendingRequest = {
+
+        type: "open_conversation",
+
+        eventId: eventId
+
+    };
+
+    closeSidebar();
+
+    setLoading(true);
+
+    sendToStreamlit("streamlit:setComponentValue", {
+
+        value: {
+
+            action: "open_conversation",
+
+            conversation_id: conversationId,
+
+            event_id: eventId
+
+        },
+
+        dataType: "json"
+
+    });
+
+}
+
+function loadSamplePrompt(promptText) {
+
+        closeSidebar();
+
+        if (pendingRequest) return;
+
+        chatInput.value = promptText;
+
+        chatInput.focus();
+
+    }
+
+    function resetChat() {
+
+        closeSidebar();
+
+        if (pendingRequest) return;
+
+        if (!USER_STATE.loggedIn) {
+
+            showToast("Please log in first.");
+
+            return;
+
+        }
+
+        if (!componentReady) return;
+
+        pendingRequest = {
+            type: "new_chat"
+        };
+
+        setLoading(true);
+
+        sendToStreamlit("streamlit:setComponentValue", {
+
+            value: {
+
+                action: "new_chat",
+
+                event_id: createEventId()
+
+            },
+
+            dataType: "json"
+
+        });
+
+    }
+
+    
+window.addEventListener("message", event => {
+
+    if (event.source !== window.parent) return;
+
+    if (event.data?.type !== "streamlit:render") return;
+
+    const args = event.data.args || {};
+
+    componentReady = true;
+
+    USER_STATE = args.user_state || {
+
+        loggedIn: false,
+
+        name: "Guest User"
+
+    };
+
+    const incoming = Array.isArray(args.messages)
+        ? args.messages
+        : [];
+
+    const conversations = Array.isArray(args.conversations)
+        ? args.conversations
+        : [];
+
+    if (!USER_STATE.loggedIn) {
+
+        pendingRequest = null;
+
+        serverMessages = [];
+
+        renderMessages([]);
+
+        renderConversationHistory([], null, "");
+
+        setLoading(false);
+
+        return;
+
+    }
+
+    if (pendingRequest) {
+
+        
+if (
+    [
+        "open_conversation",
+        "rename_conversation",
+        "delete_conversation"
+    ].includes(pendingRequest.type)
+) {
+
+
+            if (
+                args.last_event_id
+                !== pendingRequest.eventId
+            ) return;
+
+            if (args.event_error) {
+
+                showToast(args.event_error);
+
+            }
+
+        } else {
+
+            const completed =
+                pendingRequest.type === "new_chat"
+                    ? incoming.length === 0
+                    : incoming.length >=
+                        pendingRequest.baseline + 2;
+
+            if (!completed) return;
+
+        }
+
+        pendingRequest = null;
+
+    }
+
+    serverMessages = incoming;
+
+    renderMessages(serverMessages);
+
+    renderConversationHistory(
+
+        conversations,
+
+        args.active_conversation_id,
+
+        args.history_error
+
+    );
+
+    setLoading(false);
+
+});
+
+sendToStreamlit("streamlit:componentReady", {
+
+        apiVersion: 1
+
+    });
+
+    sendToStreamlit("streamlit:setFrameHeight", {
+
+        height: window.innerHeight
+
+    });
+
+    /* 4. VOICE MODE OVERLAY & 3D PARTICLE SPHERE */
+    const voiceOverlay = document.getElementById('voice-overlay');
+    const voiceHeading = document.getElementById('voice-heading');
+    const voiceSubtext = document.getElementById('voice-subtext');
+    const voiceBadgeText = document.getElementById('voice-badge-text');
+    const voiceDot = document.getElementById('voice-dot');
+    const voiceMuteBtn = document.getElementById('voice-mute-btn');
+    const voiceStartBtn = document.getElementById('voice-start-btn');
+    const voiceEndBtn = document.getElementById('voice-end-btn');
+
+    let voiceState = 'idle';
+    let isMuted = false;
+    let demoCycleTimer = null;
+    let sphereAngleY = 0;
+
+    const STATE_META = {
+      idle: { title: 'Ready to talk', sub: 'Tap Start conversation to begin', badge: 'VOICE MODE', dot: '#818cf8' },
+      listening: { title: 'Listening...', sub: 'Speak in English or Malayalam', badge: 'LISTENING', dot: '#38bdf8' },
+      thinking: { title: 'Thinking...', sub: 'Processing your request', badge: 'THINKING', dot: '#c084fc' },
+      searching: { title: 'Searching tools...', sub: 'Checking TMDB, Duffel & Web tools', badge: 'SEARCHING', dot: '#2dd4bf' },
+      speaking: { title: 'Speaking...', sub: 'Nexora AI is responding', badge: 'SPEAKING', dot: '#f472b6' },
+      done: { title: 'Response complete', sub: 'Ready for next turn', badge: 'DONE', dot: '#34d399' },
+      error: { title: 'Connection interrupted', sub: 'Tap Start conversation to retry', badge: 'ERROR', dot: '#fb7185' }
+    };
+
+    function setVoiceState(newState, keepCycle = false) {
+      if (!keepCycle && demoCycleTimer) {
+        clearInterval(demoCycleTimer);
+        demoCycleTimer = null;
+        voiceStartBtn.textContent = 'Start conversation';
+      }
+      voiceState = newState;
+      const meta = STATE_META[newState] || STATE_META.idle;
+      if (!isMuted) {
+        voiceHeading.textContent = meta.title;
+        voiceSubtext.textContent = meta.sub;
+      }
+      voiceBadgeText.textContent = meta.badge;
+      voiceDot.style.background = meta.dot;
+      voiceDot.style.boxShadow = `0 0 12px ${meta.dot}`;
+    }
+
+    function openVoiceMode() {
+      closeSidebar();
+      voiceOverlay.classList.add('active');
+      voiceOverlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeVoiceMode() {
+      if (demoCycleTimer) {
+        clearInterval(demoCycleTimer);
+        demoCycleTimer = null;
+      }
+      voiceOverlay.classList.remove('active');
+      voiceOverlay.setAttribute('aria-hidden', 'true');
+    }
+
+    voiceStartBtn.addEventListener('click', () => {
+      if (demoCycleTimer) return;
+      isMuted = false;
+      voiceMuteBtn.classList.remove('muted');
+      voiceMuteBtn.textContent = 'Mute';
+      voiceStartBtn.textContent = 'Voice demo running...';
+
+      const sequence = ['listening', 'thinking', 'searching', 'speaking', 'done'];
+      let idx = 0;
+      setVoiceState(sequence[idx], true);
+
+      demoCycleTimer = setInterval(() => {
+        idx = (idx + 1) % sequence.length;
+        setVoiceState(sequence[idx], true);
+      }, 2800);
+    });
+
+    voiceMuteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      if (isMuted) {
+        voiceMuteBtn.classList.add('muted');
+        voiceMuteBtn.textContent = 'Unmute';
+        voiceHeading.textContent = 'Microphone muted';
+        voiceSubtext.textContent = 'Tap Unmute to resume audio input';
+      } else {
+        voiceMuteBtn.classList.remove('muted');
+        voiceMuteBtn.textContent = 'Mute';
+        setVoiceState(voiceState, Boolean(demoCycleTimer));
+      }
+    });
+
+    voiceEndBtn.addEventListener('click', () => {
+      if (demoCycleTimer) {
+        clearInterval(demoCycleTimer);
+        demoCycleTimer = null;
+      }
+      isMuted = false;
+      voiceMuteBtn.classList.remove('muted');
+      voiceMuteBtn.textContent = 'Mute';
+      voiceStartBtn.textContent = 'Start conversation';
+      setVoiceState('idle', false);
+      voiceHeading.textContent = 'Ready to talk';
+      voiceSubtext.textContent = 'Conversation ended';
+    });
+
+    const pCanvas = document.getElementById('particle-sphere-canvas');
+    const pCtx = pCanvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    pCanvas.width = 320 * dpr;
+    pCanvas.height = 320 * dpr;
+    pCtx.scale(dpr, dpr);
+
+    const numPoints = 760;
+    const spherePoints = [];
+    const goldenRatio = (1 + Math.sqrt(5)) / 2;
+
+    for (let i = 0; i < numPoints; i++) {
+      const theta = (2 * Math.PI * i) / goldenRatio;
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / numPoints);
+      spherePoints.push({
+        x: Math.cos(theta) * Math.sin(phi),
+        y: Math.sin(theta) * Math.sin(phi),
+        z: Math.cos(phi),
+        phi: phi,
+        theta: theta,
+        seed: i * 0.09
+      });
+    }
+
+    function renderParticleSphere() {
+      pCtx.clearRect(0, 0, 320, 320);
+      const cx = 160;
+      const cy = 160;
+      const baseRadius = 102;
+      const t = performance.now() * 0.001;
+
+      let rotSpeed = 0.0045;
+      if (voiceState === 'thinking') rotSpeed = 0.026;
+      else if (voiceState === 'searching') rotSpeed = 0.015;
+      else if (voiceState === 'speaking') rotSpeed = 0.012;
+      else if (voiceState === 'listening') rotSpeed = 0.009;
+
+      const cosY = Math.cos(sphereAngleY);
+      const sinY = Math.sin(sphereAngleY);
+      const cosX = Math.cos(0.28);
+      const sinX = Math.sin(0.28);
+      const scanY = Math.sin(t * 2.8);
+
+      for (let i = 0; i < spherePoints.length; i++) {
+        const pt = spherePoints[i];
+        let r = baseRadius;
+        let jitterX = 0;
+        let jitterY = 0;
+        let rCol = 135, gCol = 140, bCol = 215;
+        let sizeBoost = 1.0;
+
+        if (voiceState === 'idle') {
+          r = baseRadius + Math.sin(t * 1.8 + pt.seed) * 2.0;
+          rCol = 132; gCol = 138; bCol = 212;
+        } else if (voiceState === 'listening') {
+          const wave = Math.sin(t * 5.2 - pt.phi * 5.0) * 6.5 + Math.cos(t * 3.8 + pt.theta * 3.0) * 3.5;
+          r = baseRadius + wave;
+          rCol = 56; gCol = 189; bCol = 248;
+          sizeBoost = 1.25;
+        } else if (voiceState === 'thinking') {
+          const vortex = Math.sin(t * 7.0 + pt.y * 6.0 + pt.theta * 2.0) * 9.0;
+          r = baseRadius * 0.88 + vortex;
+          rCol = 192; gCol = 132; bCol = 252;
+          sizeBoost = 1.2;
+        } else if (voiceState === 'searching') {
+          const distToScan = Math.abs(pt.y - scanY);
+          const scanHighlight = Math.max(0, 1 - distToScan * 4.2);
+          r = baseRadius + scanHighlight * 11.0;
+          rCol = 45 + scanHighlight * 40;
+          gCol = 212 + scanHighlight * 43;
+          bCol = 191 + scanHighlight * 64;
+          sizeBoost = 1.0 + scanHighlight * 0.85;
+        } else if (voiceState === 'speaking') {
+          const speechEnvelope = Math.abs(Math.sin(t * 6.5)) * 0.65 + Math.abs(Math.cos(t * 11.2)) * 0.35;
+          const harmonic = Math.sin(pt.theta * 4.0 + t * 8.0) * Math.sin(pt.phi * 5.0 - t * 6.0);
+          r = baseRadius + harmonic * 16.0 * speechEnvelope;
+          rCol = 236 - Math.abs(harmonic) * 90;
+          gCol = 72 + Math.abs(harmonic) * 120;
+          bCol = 153 + Math.abs(harmonic) * 102;
+          sizeBoost = 1.15 + speechEnvelope * 0.55;
+        } else if (voiceState === 'done') {
+          r = baseRadius + Math.sin(t * 2.5) * 3.0;
+          rCol = 52; gCol = 211; bCol = 153;
+          sizeBoost = 1.15;
+        } else if (voiceState === 'error') {
+          const shake = Math.sin(t * 28.0 + pt.seed) * 3.5;
+          r = baseRadius + Math.sin(t * 9.0) * 4.0;
+          jitterX = shake;
+          jitterY = Math.cos(t * 24.0 + pt.seed) * 2.5;
+          rCol = 251; gCol = 113; bCol = 133;
+          sizeBoost = 1.25;
+        }
+
+        const x = pt.x * r;
+        const y = pt.y * r;
+        const z = pt.z * r;
+
+        const x1 = x * cosY - z * sinY;
+        const z1 = z * cosY + x * sinY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + y * sinX;
+
+        const fov = 340;
+        const scale = fov / (fov + z2 + 130);
+        const projX = cx + x1 * scale + jitterX;
+        const projY = cy + y2 * scale + jitterY;
+
+        const depthNorm = (z2 + baseRadius) / (2 * baseRadius);
+        const alpha = Math.max(0.14, (1 - depthNorm * 0.76));
+        const dotSize = Math.max(0.95, (1 - depthNorm * 0.48) * 1.55 * sizeBoost);
+
+        pCtx.beginPath();
+        pCtx.arc(projX, projY, dotSize, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(${Math.round(rCol)}, ${Math.round(gCol)}, ${Math.round(bCol)}, ${alpha.toFixed(2)})`;
+        pCtx.fill();
+      }
+
+      sphereAngleY += rotSpeed;
+      requestAnimationFrame(renderParticleSphere);
+    }
+    renderParticleSphere();
+  </script>
+</body>
+</html>
