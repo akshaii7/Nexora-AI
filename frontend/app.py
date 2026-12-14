@@ -1,4 +1,20 @@
+
 import streamlit as st
+
+if st.session_state.get("nx_logged_out"):
+    st.session_state.pop("access_token", None)
+    st.session_state.pop("user", None)
+    st.session_state.pop("nx_saved_accounts", None)
+    try:
+        for _k, _v in list(st.session_state.items()):
+            if "token" in str(_k).lower() or "auth" in str(_k).lower() or "admin" in str(_k).lower():
+                if _k not in ("nx_logged_out", "current_page", "auth_view"):
+                    st.session_state.pop(_k, None)
+    except Exception:
+        pass
+
+
+
 
 from utils.global_theme import inject_global_theme
 

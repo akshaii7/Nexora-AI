@@ -7,21 +7,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
+  <script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/highlight.min.js"></script>
+
   <style>
     :root {
       --bg-primary: #06070c;
+      --bg-sidebar: #090b12;
       --bg-card: #0d1018;
       --bg-pill: #151824;
       --bg-pill-hover: #1e2233;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --text-primary: #f4f5f9;
       --text-secondary: #8a8f9e;
-      --text-muted: #525768;
+      --text-muted: #5b6073;
+      --nx-sidebar-width: 272px;
       --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -30,19 +36,20 @@
     html, body {
       width: 100%;
       height: 100%;
-      background-color: var(--bg-primary);
+      background-color: #050507 !important;
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
+      color-scheme: dark !important;
       -webkit-font-smoothing: antialiased;
     }
 
     #wave-canvas {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
       pointer-events: none;
     }
 
@@ -51,16 +58,23 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 76px;
-      padding: 0 36px;
+      height: 70px;
+      padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       z-index: 20;
+      transition: left 0.25s ease;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .brand-logo {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -68,7 +82,7 @@
       user-select: none;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .topbar-right {
@@ -78,7 +92,7 @@
     }
 
     .version-tag {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       letter-spacing: 0.08em;
       color: #7c8192;
@@ -86,8 +100,8 @@
     }
 
     .menu-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: transparent;
       border: 1px solid transparent;
@@ -108,12 +122,12 @@
     .sidebar-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 4, 8, 0.68);
+      background: rgba(3, 4, 8, 0.72);
       backdrop-filter: blur(4px);
       z-index: 30;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
 
     .sidebar-backdrop.open {
@@ -124,57 +138,735 @@
     .sidebar-drawer {
       position: fixed;
       top: 0;
-      right: 0;
+      left: 0;
       bottom: 0;
-      width: 300px;
+      width: var(--nx-sidebar-width);
       max-width: 85vw;
-      background: rgba(11, 13, 21, 0.96);
-      backdrop-filter: blur(20px);
-      border-left: 1px solid var(--border-subtle);
+      background: #000000;
+      border-right: 1px solid var(--border-subtle);
       z-index: 40;
-      padding: 24px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transform: translateX(100%);
-      transition: transform 0.35s var(--transition-smooth);
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
     }
 
     .sidebar-drawer.open {
       transform: translateX(0);
     }
 
+    .sidebar-top-fixed {
+      padding: 16px 12px 8px;
+      flex-shrink: 0;
+    }
+
     .sidebar-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border-subtle);
+      padding: 2px 6px 12px;
     }
 
-    .sidebar-section-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--text-muted);
-      margin: 20px 0 10px;
-    }
-
-    .history-item {
+    .nx-new-chat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
       padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 10px;
-      font-size: 13px;
-      color: #cbd5e1;
+      background: #141722;
+      color: #f4f5f9;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
       cursor: pointer;
-      transition: background 0.2s ease;
+      transition: all 0.2s ease;
+    }
+
+    .nx-new-chat:hover {
+      background: #1c2030;
+      border-color: rgba(139, 110, 255, 0.45);
+      color: #ffffff;
+    }
+
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sidebar-nav-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .sidebar-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 10px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: #232738 transparent;
+    }
+
+    .nx-section-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 10px 6px;
+      margin-top: 12px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: #8a8f9e;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nx-section-toggle:hover {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nx-section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nx-chevron {
+      display: inline-block;
+      font-size: 12px;
+      transition: transform 0.2s ease;
+      color: #6b7082;
+    }
+
+    .nx-section-toggle.collapsed .nx-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .nx-section-body {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 2px;
+    }
+
+    .nx-section-body.hidden {
+      display: none;
+    }
+
+    .nx-add-project-mini {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #8a8f9e;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .nx-add-project-mini:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+    }
+
+    .conversation-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      border-radius: 9px;
+      transition: background 0.15s ease;
+    }
+
+    .conversation-row:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .conversation-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      padding: 8.5px 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: color 0.15s ease;
+    }
+
+    .conversation-item:hover {
+      color: #ffffff;
+    }
+
+    .conversation-item.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .conversation-item:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .conversation-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-more-btn {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #8a8f9e;
+      font-size: 17px;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: all 0.15s ease;
+    }
+
+    .conversation-row:hover .history-more-btn {
+      opacity: 1;
+    }
+
+    .history-more-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .history-action-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: #141722;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 11px;
+      padding: 5px;
+      margin: 2px 4px 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      animation: historyMenuIn 0.16s ease;
+    }
+
+    .history-action-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      text-align: left;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .history-action-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .history-action-btn.danger {
+      color: #f87171;
+    }
+
+    .history-action-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .nx-show-more-btn {
+      width: 100%;
+      padding: 7px 10px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: #7c8192;
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nx-show-more-btn:hover {
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .history-empty {
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #63687a;
+      line-height: 1.5;
+    }
+
+    @keyframes historyMenuIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sidebar-profile-dock {
+      position: relative;
+      padding: 10px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-sidebar);
+      flex-shrink: 0;
+    }
+
+    .profile-trigger-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f4f5f9;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .profile-trigger-card:hover,
+    .profile-trigger-card.active {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .profile-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+      overflow: hidden;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .profile-display-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #f4f5f9;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 132px;
     }
 
-    .history-item:hover {
+    .profile-tier-sub {
+      font-size: 11px;
+      color: #8a8f9e;
+    }
+
+    .profile-plan-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .profile-popover-menu {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 10px;
+      right: 10px;
+      background: #141722;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      pointer-events: none;
+      transition: all 0.2s var(--transition-smooth);
+      z-index: 60;
+    }
+
+    .profile-popover-menu.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .popover-header-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+    }
+
+    .popover-email-text {
+      font-size: 11.5px;
+      color: #8a8f9e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .popover-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 5px 6px;
+    }
+
+    .popover-menu-item {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .popover-menu-item:hover {
+      background: rgba(255, 255, 255, 0.07);
       color: #ffffff;
+    }
+
+    .popover-menu-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .popover-menu-item.danger {
+      color: #fda4af;
+    }
+
+    .popover-menu-item.danger:hover {
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .account-submenu-flyout {
+      position: absolute;
+      left: calc(100% + 10px);
+      bottom: 48px;
+      width: 268px;
+      background: #141722;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.92);
+      opacity: 0;
+      transform: translateX(-6px) scale(0.98);
+      pointer-events: none;
+      transition: all 0.18s var(--transition-smooth);
+      z-index: 75;
+    }
+
+    .account-submenu-flyout.open {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 640px) {
+      .account-submenu-flyout {
+        left: 0;
+        right: 0;
+        bottom: calc(100% + 8px);
+        width: 100%;
+      }
+    }
+
+    .account-row-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #f1f5f9;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease;
+    }
+
+    .account-row-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .account-row-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .account-row-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .account-row-email {
+      font-size: 11px;
+      color: #8a8f9e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .settings-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 10, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 110;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .settings-modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .settings-modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #000104;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.92);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.22s var(--transition-smooth);
+    }
+
+    .settings-modal-backdrop.open .settings-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .settings-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .settings-modal-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .settings-avatar-section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 18px;
+    }
+
+    .settings-avatar-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .settings-avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .settings-avatar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .settings-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nx-mini-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #191d2e;
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nx-mini-btn:hover {
+      background: #23283f;
+      border-color: rgba(139, 110, 255, 0.5);
+    }
+
+    .nx-mini-btn.danger {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.25);
+    }
+
+    .settings-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .settings-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
+    .settings-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #090b12;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .settings-input:focus {
+      border-color: #8b5cf6;
+    }
+
+    .settings-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .settings-save-btn {
+      padding: 10px 20px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #3b82f6 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+    }
+
+    .settings-save-btn:hover {
+      opacity: 0.94;
     }
 
     .workspace {
@@ -186,8 +878,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 80px 20px 56px;
-      transition: all 0.4s var(--transition-smooth);
+      padding: 76px 20px 52px;
+      background: transparent;
     }
 
     .workspace.has-messages {
@@ -221,6 +913,7 @@
       width: 100%;
       max-width: 780px;
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       padding: 12px 4px 24px;
       display: none;
@@ -238,6 +931,8 @@
       display: flex;
       flex-direction: column;
       max-width: 82%;
+      flex-shrink: 0;
+      overflow-wrap: anywhere;
       animation: msgFadeIn 0.3s var(--transition-smooth);
     }
 
@@ -265,6 +960,8 @@
       font-size: 14.5px;
       line-height: 1.6;
       color: #e2e8f0;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .msg-meta {
@@ -275,9 +972,42 @@
       letter-spacing: 0.04em;
     }
 
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(124, 93, 250, 0.14);
+      flex-wrap: wrap;
+    }
+
+    .msg-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .msg-action-btn:hover,
+    .msg-action-btn.speaking {
+      background: rgba(124, 93, 250, 0.18);
+      border-color: rgba(124, 93, 250, 0.45);
+      color: #f8fafc;
+    }
+
     .chat-box-wrapper {
       width: 100%;
       max-width: 780px;
+      flex-shrink: 0;
       position: relative;
       border-radius: 24px;
       padding: 1.5px;
@@ -303,23 +1033,6 @@
       transition: opacity 0.25s ease;
       pointer-events: none;
       z-index: 0;
-    }
-
-    .chat-box-wrapper::after {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: 25px;
-      background: radial-gradient(
-        280px circle at var(--cursor-x) var(--cursor-y),
-        var(--edge-ambient, rgba(255, 90, 31, 0.28)),
-        transparent 70%
-      );
-      filter: blur(12px);
-      opacity: var(--hover-opacity);
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-      z-index: -1;
     }
 
     .chat-box-wrapper.is-typing {
@@ -510,6 +1223,12 @@
       box-shadow: 0 6px 24px rgba(139, 92, 246, 0.68);
     }
 
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: wait;
+      transform: none;
+    }
+
     .footer-label {
       position: fixed;
       bottom: 18px;
@@ -522,9 +1241,16 @@
       z-index: 10;
       pointer-events: none;
       white-space: nowrap;
+      transition: left 0.25s ease;
     }
 
-    /* VOICE MODE OVERLAY */
+    .nx-markdown { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.75; color: #e2e8f0; }
+    .nx-markdown p { margin: 0 0 12px; }
+    .nx-markdown pre { background: #080a10; border: 1px solid #252838; border-radius: 12px; padding: 16px; overflow-x: auto; margin: 14px 0; white-space: pre; }
+    .nx-markdown code { font-family: Menlo, Monaco, monospace; font-size: 13px; color: #c4b5fd; }
+    .nx-stream-cursor { display: inline-block; width: 6px; height: 15px; margin-left: 4px; border-radius: 2px; background: #9d8bff; vertical-align: middle; animation: nxStreamBlink 0.85s infinite; }
+    @keyframes nxStreamBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+
     .voice-overlay {
       position: fixed;
       inset: 0;
@@ -542,137 +1268,23 @@
       transition: opacity 0.35s ease, transform 0.35s var(--transition-smooth), visibility 0.35s;
     }
 
-    .voice-overlay.active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: scale(1);
-    }
-
-    .voice-topbar {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .voice-top-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .voice-status-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      color: #a5b4fc;
-      text-transform: uppercase;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #818cf8;
-      box-shadow: 0 0 10px #818cf8;
-      animation: dotPulse 1.8s infinite;
-    }
-
-    @keyframes dotPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    .voice-close-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .voice-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      width: 100%;
-    }
-
-    #particle-sphere-canvas {
-      width: 320px;
-      height: 320px;
-      max-width: 72vw;
-      max-height: 72vw;
-    }
-
-    .voice-heading {
-      font-size: 26px;
-      font-weight: 500;
-      color: #f8fafc;
-      margin-top: 8px;
-      letter-spacing: -0.015em;
-      text-align: center;
-    }
-
-    .voice-subtext {
-      font-size: 13.5px;
-      color: #7c849b;
-      margin-top: 6px;
-      text-align: center;
-    }
-
-    .voice-bottom-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .voice-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .v-btn {
-      height: 44px;
-      padding: 0 22px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
-      border: none;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .v-btn-mute { background: #161822; color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.09); }
-    .v-btn-mute.muted { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .voice-overlay.active { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1); }
+    .voice-topbar { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .voice-top-right { display: flex; align-items: center; gap: 16px; }
+    .voice-status-badge { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; color: #a5b4fc; text-transform: uppercase; }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #818cf8; box-shadow: 0 0 10px #818cf8; }
+    .voice-close-btn { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1; cursor: pointer; }
+    .voice-center { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; width: 100%; }
+    #particle-sphere-canvas { width: 320px; height: 320px; max-width: 72vw; max-height: 72vw; }
+    .voice-heading { font-size: 26px; font-weight: 500; color: #f8fafc; margin-top: 8px; text-align: center; }
+    .voice-subtext { font-size: 13.5px; color: #7c849b; margin-top: 6px; text-align: center; }
+    .voice-bottom-area { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .voice-controls { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .v-btn { height: 44px; padding: 0 22px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 500; border: none; cursor: pointer; }
+    .v-btn-mute { background: #161822; color: #cbd5e1; border: 1px solid rgba(255,255,255,0.09); }
     .v-btn-start { background: #e4ddff; color: #090a10; font-weight: 600; padding: 0 28px; }
-    .v-btn-end { background: #361a22; color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.25); }
-
-    .voice-footer-note {
-      font-size: 10.5px;
-      letter-spacing: 0.16em;
-      color: #4e566e;
-      text-transform: uppercase;
-      text-align: center;
-    }
+    .v-btn-end { background: #361a22; color: #fda4af; border: 1px solid rgba(244,63,94,0.25); }
+    .voice-footer-note { font-size: 10.5px; letter-spacing: 0.16em; color: #4e566e; text-transform: uppercase; }
 
     .toast {
       position: fixed;
@@ -688,248 +1300,27 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
-      z-index: 120;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      z-index: 150;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (min-width: 901px) {
+      body.nx-sidebar-open .workspace {
+        margin-left: var(--nx-sidebar-width);
+        width: calc(100% - var(--nx-sidebar-width));
+      }
+      body.nx-sidebar-open .topbar {
+        left: var(--nx-sidebar-width);
+      }
+      body.nx-sidebar-open .footer-label {
+        left: calc(50% + var(--nx-sidebar-width) / 2);
+      }
+      .sidebar-backdrop {
+        display: none !important;
+      }
     }
-  
-    .thinking-text span {
-        animation: thinkingPulse 1.4s infinite;
-    }
-
-    .thinking-text span:nth-child(2) {
-        animation-delay: 0.2s;
-    }
-
-    .thinking-text span:nth-child(3) {
-        animation-delay: 0.4s;
-    }
-
-    @keyframes thinkingPulse {
-        0%, 100% { opacity: 0.3; }
-        50% { opacity: 1; }
-    }
-
-    .send-btn:disabled {
-        opacity: 0.4;
-        cursor: wait;
-        transform: none;
-    }
-
-    .msg-row {
-        flex-shrink: 0;
-        overflow-wrap: anywhere;
-    }
-
-    .chat-box-wrapper {
-        flex-shrink: 0;
-    }
-
-    .chat-stream {
-        min-height: 0;
-    }
-
-</style>
-
-<style id="nx-canvas-fix">
-
-html, body {
-    background: #06070c !important;
-}
-
-#wave-canvas {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 1 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    display: block !important;
-    pointer-events: none !important;
-}
-
-.workspace {
-    position: relative !important;
-    background: transparent !important;
-    z-index: 10 !important;
-}
-
-</style>
-
-
-<style id="nx-chat-history-style">
-
-.sidebar-drawer {
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #26293a transparent;
-}
-
-.conversation-list {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    max-height: 320px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #26293a transparent;
-}
-
-.conversation-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 11px 12px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    color: #cbd5e1;
-    font-family: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    text-align: left;
-    transition: all 0.2s ease;
-}
-
-.conversation-item:hover {
-    background: rgba(255,255,255,0.06);
-    color: #ffffff;
-}
-
-.conversation-item.active {
-    background: rgba(124,93,250,0.13);
-    border-color: rgba(124,93,250,0.3);
-    color: #e9e4ff;
-}
-
-.conversation-item:disabled {
-    opacity: 0.5;
-    cursor: wait;
-}
-
-.conversation-icon {
-    flex-shrink: 0;
-    color: #9d8bff;
-    font-size: 15px;
-}
-
-.conversation-title {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.history-empty {
-    padding: 12px;
-    font-size: 12px;
-    color: #8a8f9e;
-    line-height: 1.6;
-}
-
-</style>
-
-
-<style id="nx-history-actions-style">
-
-.conversation-row {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    border-radius: 10px;
-}
-
-.conversation-row:hover {
-    background: rgba(255,255,255,0.04);
-}
-
-.conversation-row .conversation-item {
-    flex: 1;
-    min-width: 0;
-}
-
-.history-more-btn {
-    width: 30px;
-    height: 32px;
-    flex-shrink: 0;
-    border: none;
-    border-radius: 8px;
-    background: transparent;
-    color: #8a8f9e;
-    font-size: 20px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.history-more-btn:hover {
-    color: #ffffff;
-    background: rgba(255,255,255,0.08);
-}
-
-.history-action-menu {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    background: #171a26;
-    border: 1px solid rgba(255,255,255,0.10);
-    border-radius: 12px;
-    padding: 5px;
-    margin-bottom: 6px;
-    animation: historyMenuIn 0.18s ease;
-}
-
-.history-action-btn {
-    width: 100%;
-    border: none;
-    background: transparent;
-    color: #e2e8f0;
-    font-family: inherit;
-    font-size: 13px;
-    padding: 10px 12px;
-    text-align: left;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.history-action-btn:hover {
-    background: rgba(255,255,255,0.07);
-}
-
-.history-action-btn.danger {
-    color: #f87171;
-}
-
-.history-action-btn.danger:hover {
-    background: rgba(239,68,68,0.10);
-}
-
-.history-more-btn:disabled,
-.history-action-btn:disabled {
-    opacity: 0.45;
-    cursor: wait;
-}
-
-@keyframes historyMenuIn {
-    from {
-        opacity: 0;
-        transform: translateY(-4px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-</style>
-
+  </style>
 </head>
 <body>
 
@@ -937,70 +1328,154 @@ html, body {
   <div class="toast" id="toast"></div>
 
   <header class="topbar">
-    <div class="brand-logo">
-      <svg width="26" height="18" viewBox="0 0 32 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M2 3L16 11L2 19V3Z" stroke="#9d8bff" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M30 3L16 11L30 19V3Z" stroke="#7c68f5" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M2 3L30 19M30 3L2 19" stroke="#b5a6ff" stroke-width="1.3" stroke-opacity="0.8"/>
-      </svg>
-      <span>NEXORA AI</span>
+    <div class="topbar-left">
+      <button class="menu-btn" id="menu-open-btn" aria-label="Toggle sidebar">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </button>
+      <div class="brand-logo"><span>NEXORA AI</span></div>
     </div>
 
     <div class="topbar-right">
       <span class="version-tag">V.01</span>
-      <button class="menu-btn" id="menu-open-btn" aria-label="Open menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <line x1="4" y1="7" x2="20" y2="7"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="17" x2="20" y2="17"></line>
-        </svg>
-      </button>
     </div>
   </header>
 
   <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
   <aside class="sidebar-drawer" id="sidebar-drawer">
-    <div>
+    <div class="sidebar-top-fixed">
       <div class="sidebar-header">
-        <div class="brand-logo" style="font-size: 14px;">
-          <svg width="22" height="15" viewBox="0 0 32 22" fill="none">
-            <path d="M2 3L16 11L2 19V3Z" stroke="#9d8bff" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M30 3L16 11L30 19V3Z" stroke="#7c68f5" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
+        <div class="brand-logo" style="font-size: 13.5px;">
           <span>NEXORA AI</span>
         </div>
-        <button class="menu-btn" id="menu-close-btn" aria-label="Close menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
+        <button class="menu-btn" id="menu-close-btn" aria-label="Close sidebar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
           </svg>
         </button>
       </div>
 
-      
-      <div class="sidebar-section-title">
-        Chat History
+      <button type="button" class="nx-new-chat" onclick="resetChat()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>New chat</span>
+      </button>
+
+      <button type="button" class="sidebar-nav-item" onclick="openVoiceMode()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="6" y1="9" x2="6" y2="15"></line>
+          <line x1="10" y1="6" x2="10" y2="18"></line>
+          <line x1="14" y1="8" x2="14" y2="16"></line>
+          <line x1="18" y1="10" x2="18" y2="14"></line>
+        </svg>
+        <span>Live Voice Mode</span>
+      </button>
+
+      <button type="button" class="sidebar-nav-item" id="sidebar-plugins-btn" onclick="openPluginsPage()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+        </svg>
+        <span>Plugins</span>
+      </button>
+    </div>
+
+    <div class="sidebar-scroll-area">
+      <button type="button" class="nx-section-toggle" id="toggle-pinned-btn" onclick="toggleSidebarSection('pinned')">
+        <span class="nx-section-label">
+          <span>Pinned</span>
+          <span class="nx-chevron">⌄</span>
+        </span>
+      </button>
+      <div id="pinned-list" class="nx-section-body"></div>
+
+      <button type="button" class="nx-section-toggle" id="toggle-recents-btn" onclick="toggleSidebarSection('recents')">
+        <span class="nx-section-label">
+          <span>Recents</span>
+          <span class="nx-chevron">⌄</span>
+        </span>
+      </button>
+      <div id="conversation-list" class="nx-section-body">
+        <div class="history-empty">Loading chats...</div>
       </div>
 
-      <div
-        id="conversation-list"
-        class="conversation-list"
-      >
-        <div class="history-empty">
-          Loading conversations...
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <button type="button" class="nx-section-toggle" id="toggle-projects-btn" onclick="toggleSidebarSection('projects')" style="flex:1;">
+          <span class="nx-section-label">
+            <span>Projects</span>
+            <span class="nx-chevron">⌄</span>
+          </span>
+        </button>
+        <button type="button" class="nx-add-project-mini" title="New Project" onclick="createNewProject()" style="margin-top:12px;">+</button>
+      </div>
+      <div id="projects-list" class="nx-section-body"></div>
+    </div>
+
+    <div class="sidebar-profile-dock" id="profile-dock">
+      <div class="profile-popover-menu" id="profile-popover-menu"></div>
+      <div class="account-submenu-flyout" id="account-submenu-flyout"></div>
+
+      <button type="button" class="profile-trigger-card" id="profile-trigger-btn" onclick="toggleProfilePopover(event)">
+        <div class="profile-trigger-left">
+          <div class="profile-avatar" id="dock-avatar">GU</div>
+          <div class="profile-meta">
+            <span class="profile-display-name" id="dock-name">Guest User</span>
+            <span class="profile-tier-sub" id="dock-sub">Free</span>
+          </div>
+        </div>
+        <span class="profile-plan-badge" id="dock-badge">V.01</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="settings-modal-backdrop" id="settings-modal-backdrop" onclick="closeSettingsModal(event)">
+    <div class="settings-modal-card" onclick="event.stopPropagation()">
+      <div class="settings-modal-header">
+        <div class="settings-modal-title">Account & Profile Settings</div>
+        <button type="button" class="voice-close-btn" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <div class="settings-avatar-section">
+        <div class="settings-avatar-preview" id="settings-avatar-preview">GU</div>
+        <div class="settings-avatar-actions">
+          <div style="font-size:13px;font-weight:500;color:#f1f5f9;">Profile Photo</div>
+          <div style="font-size:11.5px;color:#8a8f9e;">PNG, JPG or WEBP (max 2MB)</div>
+          <div class="settings-btn-row">
+            <input type="file" id="settings-avatar-file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+            <button type="button" class="nx-mini-btn" onclick="document.getElementById('settings-avatar-file').click()">Upload Photo</button>
+            <button type="button" class="nx-mini-btn danger" onclick="removeAvatarPhoto()">Remove</button>
+          </div>
         </div>
       </div>
 
-<div class="sidebar-section-title">Example Prompts</div>
-      <div class="history-item" onclick="loadSamplePrompt('Find Malayalam sci-fi movies on TMDB')">🎬 Malayalam sci-fi movies (TMDB MCP)</div>
-      <div class="history-item" onclick="loadSamplePrompt('Search test flights from Kochi to Dubai next Friday')">✈️ Kochi → Dubai test flights (Duffel)</div>
-      <div class="history-item" onclick="loadSamplePrompt('Summarize unread emails from Gmail')">📧 Summarize unread Gmail threads</div>
+      <div class="settings-field">
+        <label class="settings-label" for="settings-name-input">Full Name</label>
+        <input type="text" id="settings-name-input" class="settings-input" placeholder="Enter your full name" maxlength="100" />
+      </div>
 
-      <div class="sidebar-section-title">Workspace Tools</div>
-      <div class="history-item" onclick="openVoiceMode()">🎙️ Live Voice Assistant</div>
-      <div class="history-item" onclick="resetChat()">✨ New Chat Session</div>
+      <div class="settings-field">
+        <label class="settings-label" for="settings-email-input">Email Address</label>
+        <input type="email" id="settings-email-input" class="settings-input" placeholder="name@example.com" />
+      </div>
+
+      <div class="settings-field">
+        <label class="settings-label" for="settings-phone-input">Phone Number</label>
+        <input type="tel" id="settings-phone-input" class="settings-input" placeholder="+91 98765 43210" maxlength="30" />
+      </div>
+
+      <div class="settings-footer">
+        <button type="button" class="nx-mini-btn" onclick="closeSettingsModal()">Cancel</button>
+        <button type="button" class="settings-save-btn" onclick="saveProfileSettings()">Save Changes</button>
+      </div>
     </div>
-  </aside>
+  </div>
 
   <main class="workspace" id="workspace">
     <div class="hero-header">
@@ -1012,16 +1487,11 @@ html, body {
 
     <div class="chat-box-wrapper" id="chat-box-wrapper">
       <div class="chat-box">
-        <textarea
-          id="chat-input"
-          class="chat-input"
-          rows="1"
-          placeholder="Ask anything..."
-        ></textarea>
+        <textarea id="chat-input" class="chat-input" rows="1" placeholder="Ask anything..."></textarea>
 
         <div class="chat-toolbar">
           <div class="toolbar-left">
-            <button class="icon-circle-btn" title="Attach context or tool" onclick="showToast('Tool attachment menu ready (Gmail / File / Search)')">
+            <button class="icon-circle-btn" title="Attach context or tool" onclick="showToast('Tool attachment menu ready')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1095,37 +1565,27 @@ html, body {
 
   <div class="footer-label">NEXORA AI · V.01</div>
 
-  <!-- VOICE MODE OVERLAY -->
   <section class="voice-overlay" id="voice-overlay" aria-hidden="true">
     <div class="voice-topbar">
-      <div class="brand-logo" style="font-size: 14px;">
-        <svg width="22" height="15" viewBox="0 0 32 22" fill="none">
-          <path d="M2 3L16 11L2 19V3Z" stroke="#9d8bff" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M30 3L16 11L30 19V3Z" stroke="#7c68f5" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M2 3L30 19M30 3L2 19" stroke="#b5a6ff" stroke-width="1.3" stroke-opacity="0.8"/>
-        </svg>
-        <span>NEXORA AI</span>
-      </div>
-
+      <div class="brand-logo" style="font-size: 14px;"><span>NEXORA AI</span></div>
       <div class="voice-top-right">
         <div class="voice-status-badge">
           <span class="pulse-dot" id="voice-dot"></span>
           <span id="voice-badge-text">VOICE MODE</span>
         </div>
-        <button type="button" class="voice-close-btn" id="voice-close-btn" onclick="closeVoiceMode()" aria-label="Close voice mode">✕</button>
+        <button type="button" class="voice-close-btn" onclick="closeVoiceMode()" aria-label="Close voice mode">✕</button>
       </div>
     </div>
-
     <div class="voice-center">
       <canvas id="particle-sphere-canvas"></canvas>
       <div class="voice-heading" id="voice-heading">Ready to talk</div>
       <div class="voice-subtext" id="voice-subtext">Tap Start conversation to begin</div>
     </div>
-
     <div class="voice-bottom-area">
       <div class="voice-controls">
         <button type="button" class="v-btn v-btn-mute" id="voice-mute-btn">Mute</button>
         <button type="button" class="v-btn v-btn-start" id="voice-start-btn">Start conversation</button>
+        <button type="button" class="v-btn v-btn-start" id="voice-speak-reply-btn" style="background:#1e2235;color:#e2e8f0;border:1px solid rgba(255,255,255,0.12);">Speak reply</button>
         <button type="button" class="v-btn v-btn-end" id="voice-end-btn">End</button>
       </div>
       <div class="voice-footer-note">NEXORA VOICE ASSISTANT</div>
@@ -1133,55 +1593,133 @@ html, body {
   </section>
 
   <script>
-    let USER_STATE = {"loggedIn": false, "name": "Guest User", "email": "", "initials": "GU"};
+    let USER_STATE = {"loggedIn": false, "name": "Guest User", "email": "", "phone": "", "avatarUrl": "", "initials": "GU", "plan": "V.01", "accounts": []};
+    let SHOW_ALL_RECENTS = false;
+    let DRAFT_AVATAR_URL = "";
+    const SECTION_COLLAPSED = { pinned: false, recents: false, projects: false };
 
-    /* 1. TWISTED PURPLE-VIOLET-BLUE RIBBON WAVES */
+    let activeAudio = null;
+    let activeAudioBtn = null;
+    let activeAudioUrl = null;
+
+    function getTtsUrl() {
+      const args = window.__NX_LATEST_PROPS__ || latestRenderArgs || {};
+      if (typeof args.tts_url === "string" && args.tts_url.trim()) {
+        return args.tts_url.trim();
+      }
+      if (typeof args.stream_url === "string" && args.stream_url.includes("/chat/stream/ticket")) {
+        return args.stream_url.replace("/chat/stream/ticket", "/voice/tts");
+      }
+      return "http://127.0.0.1:8000/api/voice/tts";
+    }
+
+    function stopCurrentAudio() {
+      if (activeAudio) {
+        try { activeAudio.pause(); } catch (_) {}
+        activeAudio = null;
+      }
+      if (activeAudioUrl) {
+        try { URL.revokeObjectURL(activeAudioUrl); } catch (_) {}
+        activeAudioUrl = null;
+      }
+      if (activeAudioBtn) {
+        activeAudioBtn.classList.remove("speaking");
+        const span = activeAudioBtn.querySelector("span");
+        if (span) span.textContent = "Speak";
+        activeAudioBtn = null;
+      }
+    }
+
+    async function speakTextWithBackend(text, btnEl = null, onVoiceState = null) {
+      const clean = String(text || "").trim();
+      if (!clean) {
+        showToast("Nothing to speak.");
+        return;
+      }
+
+      if (btnEl && activeAudioBtn === btnEl && activeAudio && !activeAudio.paused) {
+        stopCurrentAudio();
+        if (typeof onVoiceState === "function") onVoiceState("done");
+        return;
+      }
+
+      stopCurrentAudio();
+      if (typeof onVoiceState === "function") onVoiceState("thinking");
+
+      if (btnEl) {
+        btnEl.classList.add("speaking");
+        const span = btnEl.querySelector("span");
+        if (span) span.textContent = "Loading...";
+      }
+
+      try {
+        const res = await fetch(getTtsUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: clean.slice(0, 4000) })
+        });
+        if (!res.ok) {
+          throw new Error("TTS HTTP " + res.status);
+        }
+        const blob = await res.blob();
+        if (!blob || blob.size === 0) {
+          throw new Error("Empty audio payload");
+        }
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        activeAudio = audio;
+        activeAudioUrl = url;
+        activeAudioBtn = btnEl || null;
+
+        if (btnEl) {
+          const span = btnEl.querySelector("span");
+          if (span) span.textContent = "Stop";
+        }
+        if (typeof onVoiceState === "function") onVoiceState("speaking");
+
+        audio.onended = () => {
+          stopCurrentAudio();
+          if (typeof onVoiceState === "function") onVoiceState("done");
+        };
+        audio.onerror = () => {
+          stopCurrentAudio();
+          showToast("Audio playback error.");
+          if (typeof onVoiceState === "function") onVoiceState("done");
+        };
+
+        await audio.play();
+      } catch (err) {
+        stopCurrentAudio();
+        showToast("Voice synthesis failed: " + (err.message || "error"));
+        if (typeof onVoiceState === "function") onVoiceState("done");
+      }
+    }
+
     const waveCanvas = document.getElementById('wave-canvas');
     const wCtx = waveCanvas.getContext('2d');
     let width = waveCanvas.width = window.innerWidth;
     let height = waveCanvas.height = window.innerHeight;
-
-    let wavePhase = 0;
-    let scrollBoost = 0;
-    let pointerOffsetY = 0;
+    let wavePhase = 0, scrollBoost = 0, pointerOffsetY = 0;
 
     window.addEventListener('resize', () => {
       width = waveCanvas.width = window.innerWidth;
       height = waveCanvas.height = window.innerHeight;
     });
-
-    window.addEventListener('wheel', (e) => {
-      scrollBoost += Math.abs(e.deltaY) * 0.0007;
-    }, { passive: true });
-
+    window.addEventListener('wheel', (e) => { scrollBoost += Math.abs(e.deltaY) * 0.0007; }, { passive: true });
     window.addEventListener('pointermove', (e) => {
       const normY = (e.clientY / window.innerHeight) - 0.5;
       pointerOffsetY += (normY * 26 - pointerOffsetY) * 0.08;
     }, { passive: true });
 
     function drawTwistedRibbonWaves() {
-      const canvasWidth = Math.max(1, window.innerWidth);
-      const canvasHeight = Math.max(1, window.innerHeight);
-
-      if (width !== canvasWidth || height !== canvasHeight) {
-        width = waveCanvas.width = canvasWidth;
-        height = waveCanvas.height = canvasHeight;
-      }
-
+      const cw = Math.max(1, window.innerWidth), ch = Math.max(1, window.innerHeight);
+      if (width !== cw || height !== ch) { width = waveCanvas.width = cw; height = waveCanvas.height = ch; }
       wCtx.clearRect(0, 0, width, height);
       wCtx.fillStyle = '#06070c';
       wCtx.fillRect(0, 0, width, height);
-
-      const strandCount = 30;
-      const startX = width * 0.02;
-      const endX = width * 0.98;
-      const spanX = endX - startX;
-      const baseY = height * 0.53;
-
+      const strandCount = 30, startX = width * 0.02, endX = width * 0.98, spanX = endX - startX, baseY = height * 0.53;
       for (let i = 0; i < strandCount; i++) {
-        const u = (i / (strandCount - 1)) * 2 - 1;
-        const normIndex = i / (strandCount - 1);
-
+        const u = (i / (strandCount - 1)) * 2 - 1, normIndex = i / (strandCount - 1);
         wCtx.beginPath();
         const strokeGrad = wCtx.createLinearGradient(startX, baseY, endX, baseY);
         const edgeFade = 0.24 + (1 - Math.abs(u) * 0.52) * 0.54;
@@ -1190,93 +1728,77 @@ html, body {
         strokeGrad.addColorStop(0.55, `rgba(139, 130, 255, ${edgeFade})`);
         strokeGrad.addColorStop(0.82, `rgba(88, 114, 235, ${edgeFade * 0.78})`);
         strokeGrad.addColorStop(1, `rgba(59, 130, 246, ${edgeFade * 0.45})`);
-
         wCtx.strokeStyle = strokeGrad;
         wCtx.lineWidth = 1.2;
-
-        const steps = 150;
-        for (let s = 0; s <= steps; s++) {
-          const t = s / steps;
-          const x = startX + t * spanX;
-
+        for (let s = 0; s <= 150; s++) {
+          const t = s / 150, x = startX + t * spanX;
           const leftArch = -Math.sin(t * Math.PI * 1.35) * (height * 0.13);
           const rightPeak = -Math.pow(Math.sin(Math.max(0, (t - 0.42) / 0.58) * Math.PI), 1.45) * (height * 0.27);
           const centerDip = Math.exp(-Math.pow((t - 0.46) / 0.14, 2)) * (height * 0.05);
-
-          const flowMotion = Math.sin(t * 5.0 - wavePhase + normIndex * 0.35) * 14
-                           + Math.cos(t * 3.0 + wavePhase * 0.7) * 8
-                           + pointerOffsetY * Math.sin(t * Math.PI);
-
+          const flowMotion = Math.sin(t * 5.0 - wavePhase + normIndex * 0.35) * 14 + Math.cos(t * 3.0 + wavePhase * 0.7) * 8 + pointerOffsetY * Math.sin(t * Math.PI);
           const spineY = baseY + leftArch + rightPeak + centerDip + flowMotion;
-
           const twistAngle = (t - 0.47) * 3.25 + Math.sin(wavePhase * 0.6) * 0.12;
           const spreadRadius = (height * 0.145) * (0.13 + 0.87 * Math.abs(Math.sin(twistAngle)));
-          const twistSign = Math.cos(twistAngle);
-
-          const y = spineY + u * spreadRadius * twistSign;
-
-          if (s === 0) wCtx.moveTo(x, y);
-          else wCtx.lineTo(x, y);
+          const y = spineY + u * spreadRadius * Math.cos(twistAngle);
+          if (s === 0) wCtx.moveTo(x, y); else wCtx.lineTo(x, y);
         }
         wCtx.stroke();
       }
-
       wavePhase += 0.014 + scrollBoost * 0.08;
       scrollBoost *= 0.9;
       requestAnimationFrame(drawTwistedRibbonWaves);
     }
     drawTwistedRibbonWaves();
 
-    /* 2. CHAT BOX CURSOR-REACTIVE EDGE LIGHTING */
-    const chatBoxWrapper = document.getElementById('chat-box-wrapper');
+    const sidebarDrawer = document.getElementById("sidebar-drawer");
+    const sidebarBackdrop = document.getElementById("sidebar-backdrop");
+    const nxDesktopSidebar = window.matchMedia("(min-width: 901px)");
+    const nxSidebarButton = document.getElementById("menu-open-btn");
 
-    window.addEventListener('pointermove', (e) => {
-      const rect = chatBoxWrapper.getBoundingClientRect();
-      const pad = 36;
-      const isNearBox = (
-        e.clientX >= rect.left - pad &&
-        e.clientX <= rect.right + pad &&
-        e.clientY >= rect.top - pad &&
-        e.clientY <= rect.bottom + pad
-      );
+    function setSidebar(open) {
+      sidebarDrawer.classList.toggle("open", open);
+      document.body.classList.toggle("nx-sidebar-open", open);
+      sidebarBackdrop.classList.toggle("open", open && !nxDesktopSidebar.matches);
+    }
+    const closeSidebar = () => { if (!nxDesktopSidebar.matches) setSidebar(false); };
+    nxSidebarButton.onclick = () => setSidebar(!sidebarDrawer.classList.contains("open"));
+    document.getElementById("menu-close-btn").onclick = () => setSidebar(false);
+    sidebarBackdrop.onclick = () => setSidebar(false);
+    nxDesktopSidebar.addEventListener("change", e => setSidebar(e.matches));
+    setSidebar(nxDesktopSidebar.matches);
 
-      if (isNearBox) {
-        const relX = e.clientX - rect.left;
-        const relY = e.clientY - rect.top;
-        const normX = Math.max(0, Math.min(1, relX / rect.width));
+    function toggleSidebarSection(key) {
+      SECTION_COLLAPSED[key] = !SECTION_COLLAPSED[key];
+      const btnMap = { pinned: "toggle-pinned-btn", recents: "toggle-recents-btn", projects: "toggle-projects-btn" };
+      const bodyMap = { pinned: "pinned-list", recents: "conversation-list", projects: "projects-list" };
+      document.getElementById(btnMap[key])?.classList.toggle("collapsed", SECTION_COLLAPSED[key]);
+      document.getElementById(bodyMap[key])?.classList.toggle("hidden", SECTION_COLLAPSED[key]);
+    }
 
-        chatBoxWrapper.style.setProperty('--cursor-x', `${relX.toFixed(1)}px`);
-        chatBoxWrapper.style.setProperty('--cursor-y', `${relY.toFixed(1)}px`);
-        chatBoxWrapper.style.setProperty('--hover-opacity', '1');
+    function toggleProfilePopover(e) {
+      e.stopPropagation();
+      const menu = document.getElementById("profile-popover-menu");
+      const flyout = document.getElementById("account-submenu-flyout");
+      const btn = document.getElementById("profile-trigger-btn");
+      const isOpen = menu.classList.toggle("open");
+      btn.classList.toggle("active", isOpen);
+      if (!isOpen) flyout?.classList.remove("open");
+    }
 
-        if (normX < 0.5) {
-          chatBoxWrapper.style.setProperty('--edge-color', 'rgba(255, 90, 31, 0.95)');
-          chatBoxWrapper.style.setProperty('--edge-ambient', 'rgba(255, 90, 31, 0.3)');
-        } else {
-          chatBoxWrapper.style.setProperty('--edge-color', 'rgba(56, 189, 248, 0.95)');
-          chatBoxWrapper.style.setProperty('--edge-ambient', 'rgba(37, 99, 235, 0.3)');
-        }
-      } else {
-        chatBoxWrapper.style.setProperty('--hover-opacity', '0');
+    function toggleAccountFlyout(e) {
+      if (e) e.stopPropagation();
+      document.getElementById("account-submenu-flyout")?.classList.toggle("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      document.getElementById("mode-menu")?.classList.remove("open");
+      const dock = document.getElementById("profile-dock");
+      if (dock && !dock.contains(e.target)) {
+        document.getElementById("profile-popover-menu")?.classList.remove("open");
+        document.getElementById("account-submenu-flyout")?.classList.remove("open");
+        document.getElementById("profile-trigger-btn")?.classList.remove("active");
       }
     });
-
-    /* 3. SIDEBAR, DROPDOWN & AUTH-GATED CHAT */
-    const sidebarDrawer = document.getElementById('sidebar-drawer');
-    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
-
-    document.getElementById('menu-open-btn').onclick = () => {
-      sidebarDrawer.classList.add('open');
-      sidebarBackdrop.classList.add('open');
-    };
-
-    const closeSidebar = () => {
-      sidebarDrawer.classList.remove('open');
-      sidebarBackdrop.classList.remove('open');
-    };
-
-    document.getElementById('menu-close-btn').onclick = closeSidebar;
-    sidebarBackdrop.onclick = closeSidebar;
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -1286,26 +1808,326 @@ html, body {
       window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
     }
 
+    function setAvatarContent(el, avatarUrl, initials) {
+      if (!el) return;
+      if (avatarUrl && typeof avatarUrl === "string" && avatarUrl.trim()) {
+        el.innerHTML = `<img src="${avatarUrl}" alt="Avatar" />`;
+      } else {
+        el.textContent = initials || "GU";
+      }
+    }
+
+    function openSettingsModal() {
+      if (!USER_STATE.loggedIn) {
+        showToast("Please log in first to edit profile settings.");
+        return;
+      }
+      document.getElementById("profile-popover-menu")?.classList.remove("open");
+      document.getElementById("account-submenu-flyout")?.classList.remove("open");
+
+      DRAFT_AVATAR_URL = USER_STATE.avatarUrl || "";
+      setAvatarContent(
+        document.getElementById("settings-avatar-preview"),
+        DRAFT_AVATAR_URL,
+        USER_STATE.initials
+      );
+      document.getElementById("settings-name-input").value = USER_STATE.name || "";
+      document.getElementById("settings-email-input").value = USER_STATE.email || "";
+      document.getElementById("settings-phone-input").value = USER_STATE.phone || "";
+      document.getElementById("settings-modal-backdrop").classList.add("open");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settings-modal-backdrop").classList.remove("open");
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast("Please choose an image smaller than 2MB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 256;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          DRAFT_AVATAR_URL = canvas.toDataURL("image/jpeg", 0.85);
+          setAvatarContent(
+            document.getElementById("settings-avatar-preview"),
+            DRAFT_AVATAR_URL,
+            USER_STATE.initials
+          );
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeAvatarPhoto() {
+      DRAFT_AVATAR_URL = "";
+      setAvatarContent(
+        document.getElementById("settings-avatar-preview"),
+        "",
+        USER_STATE.initials
+      );
+    }
+
+    function saveProfileSettings() {
+      const name = document.getElementById("settings-name-input").value.trim();
+      const email = document.getElementById("settings-email-input").value.trim();
+      const phone = document.getElementById("settings-phone-input").value.trim();
+
+      if (!name) {
+        showToast("Name cannot be empty.");
+        return;
+      }
+      if (!email || !email.includes("@")) {
+        showToast("Please enter a valid email address.");
+        return;
+      }
+
+      closeSettingsModal();
+      emitChatEvent("update_profile", {
+        name: name,
+        email: email,
+        phone: phone,
+        avatar_url: DRAFT_AVATAR_URL
+      }, createEventId());
+    }
+
+    function renderProfileDock(userState) {
+      const avatar = document.getElementById("dock-avatar");
+      const nameEl = document.getElementById("dock-name");
+      const subEl = document.getElementById("dock-sub");
+      const badgeEl = document.getElementById("dock-badge");
+      const menu = document.getElementById("profile-popover-menu");
+      const flyout = document.getElementById("account-submenu-flyout");
+
+      const loggedIn = Boolean(userState?.loggedIn);
+      const name = userState?.name || "Guest User";
+      const email = userState?.email || "Sign in to sync chats";
+      const avatarUrl = userState?.avatarUrl || "";
+      const initials = userState?.initials || "GU";
+      const accounts = Array.isArray(userState?.accounts) ? userState.accounts : [];
+
+      setAvatarContent(avatar, avatarUrl, initials);
+      nameEl.textContent = name;
+      subEl.textContent = loggedIn ? "Free" : "Signed out";
+      badgeEl.textContent = loggedIn ? "Pro" : "Log in";
+
+      menu.replaceChildren();
+      flyout.replaceChildren();
+
+      const header = document.createElement("div");
+      header.className = "popover-header-card";
+      header.innerHTML = `
+        <div class="profile-avatar" id="popover-header-avatar"></div>
+        <div class="profile-meta">
+          <div class="profile-display-name">${name}</div>
+          <div class="popover-email-text">${email}</div>
+        </div>
+      `;
+      menu.appendChild(header);
+      setAvatarContent(header.querySelector("#popover-header-avatar"), avatarUrl, initials);
+
+      const div1 = document.createElement("div");
+      div1.className = "popover-divider";
+      menu.appendChild(div1);
+
+      if (loggedIn) {
+        const profileBtn = document.createElement("button");
+        profileBtn.type = "button";
+        profileBtn.className = "popover-menu-item";
+        profileBtn.innerHTML = `<span class="popover-menu-item-left"><span>👤</span><span>Profile</span></span><span>›</span>`;
+        profileBtn.onmouseenter = () => flyout.classList.add("open");
+        profileBtn.onclick = (e) => toggleAccountFlyout(e);
+        menu.appendChild(profileBtn);
+
+        const listToRender = accounts.length > 0 ? accounts : [{ name, email, initials }];
+        listToRender.forEach(acc => {
+          const isCurrent = (acc.email || "").toLowerCase() === email.toLowerCase();
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "account-row-btn";
+          row.innerHTML = `
+            <div class="account-row-info">
+              <div class="profile-avatar" style="width:28px;height:28px;font-size:11px;">${acc.initials || "U"}</div>
+              <div>
+                <div class="account-row-name">${acc.name || "User"}</div>
+                <div class="account-row-email">${acc.email || ""}</div>
+              </div>
+            </div>
+            <span style="color:#a5b4fc;font-weight:600;">${isCurrent ? "✓" : ""}</span>
+          `;
+          if (isCurrent) {
+            setAvatarContent(row.querySelector(".profile-avatar"), avatarUrl, initials);
+          }
+          row.onclick = () => {
+            menu.classList.remove("open");
+            flyout.classList.remove("open");
+            if (!isCurrent) {
+              emitChatEvent("switch_account", { email: acc.email }, createEventId());
+            }
+          };
+          flyout.appendChild(row);
+        });
+
+        const fDiv = document.createElement("div");
+        fDiv.className = "popover-divider";
+        flyout.appendChild(fDiv);
+
+        const addAccBtn = document.createElement("button");
+        addAccBtn.type = "button";
+        addAccBtn.className = "popover-menu-item";
+        addAccBtn.innerHTML = `<span class="popover-menu-item-left"><span style="font-size:16px;font-weight:600;">+</span><span>Add account</span></span>`;
+        addAccBtn.onclick = () => {
+          menu.classList.remove("open");
+          flyout.classList.remove("open");
+          emitChatEvent("add_account", {}, createEventId());
+        };
+        flyout.appendChild(addAccBtn);
+
+        const settingsBtn = document.createElement("button");
+        settingsBtn.type = "button";
+        settingsBtn.className = "popover-menu-item";
+        settingsBtn.innerHTML = `<span class="popover-menu-item-left"><span>⚙️</span><span>Settings</span></span><span>›</span>`;
+        settingsBtn.onmouseenter = () => flyout.classList.remove("open");
+        settingsBtn.onclick = () => openSettingsModal();
+        menu.appendChild(settingsBtn);
+
+        const gwState = (window.__NX_LATEST_PROPS__ && window.__NX_LATEST_PROPS__.google_workspace) || {};
+        const gwConnected = Boolean(gwState.connected);
+        const gwEmail = gwState.email || "";
+        const gwBtn = document.createElement("button");
+        gwBtn.type = "button";
+        gwBtn.className = "popover-menu-item";
+        gwBtn.title = gwConnected
+          ? `Connected: ${gwEmail} (Click to disconnect)`
+          : "Connect Gmail, Google Calendar & Google Drive";
+        gwBtn.innerHTML = gwConnected
+          ? `<span class="popover-menu-item-left"><span>🟢</span><span>Google Workspace</span></span><span style="font-size:11px;color:#34d399;">Connected</span>`
+          : `<span class="popover-menu-item-left"><span>🔌</span><span>Google Workspace</span></span><span style="font-size:11px;color:#8a8f9e;">Connect</span>`;
+        gwBtn.onmouseenter = () => flyout.classList.remove("open");
+        gwBtn.onclick = () => {
+          menu.classList.remove("open");
+          flyout.classList.remove("open");
+          openPluginsPage();
+        };
+        menu.appendChild(gwBtn);
+
+        const voiceBtn = document.createElement("button");
+        voiceBtn.type = "button";
+        voiceBtn.className = "popover-menu-item";
+        voiceBtn.innerHTML = `<span class="popover-menu-item-left"><span>🎙️</span><span>Voice Assistant</span></span><span>›</span>`;
+        voiceBtn.onmouseenter = () => flyout.classList.remove("open");
+        voiceBtn.onclick = () => {
+          menu.classList.remove("open");
+          openVoiceMode();
+        };
+        menu.appendChild(voiceBtn);
+
+        const div2 = document.createElement("div");
+        div2.className = "popover-divider";
+        menu.appendChild(div2);
+
+        const isAdminUser = Boolean((latestRenderArgs && latestRenderArgs.is_admin) || (USER_STATE && (USER_STATE.is_admin || USER_STATE.role === "admin")));
+        if (isAdminUser) {
+          const adminBtn = document.createElement("button");
+          adminBtn.type = "button";
+          adminBtn.className = "popover-menu-item";
+          adminBtn.innerHTML = `<span class="popover-menu-item-left"><span>🛡️</span><span>Admin Dashboard</span></span><span>›</span>`;
+          adminBtn.onclick = () => {
+            menu.classList.remove("open");
+            flyout.classList.remove("open");
+            emitChatEvent("open_admin_dashboard", {}, createEventId());
+          };
+          menu.appendChild(adminBtn);
+        }
+        const logoutBtn = document.createElement("button");
+        logoutBtn.type = "button";
+        logoutBtn.className = "popover-menu-item danger";
+        logoutBtn.innerHTML = `<span class="popover-menu-item-left"><span>↪</span><span>Log out</span></span>`;
+        logoutBtn.onclick = () => {
+          menu.classList.remove("open");
+          flyout.classList.remove("open");
+          emitChatEvent("auth_logout", {}, createEventId());
+        };
+        menu.appendChild(logoutBtn);
+      } else {
+        const loginBtn = document.createElement("button");
+        loginBtn.type = "button";
+        loginBtn.className = "popover-menu-item";
+        loginBtn.innerHTML = `<span class="popover-menu-item-left"><span>🔑</span><span>Log in</span></span><span>›</span>`;
+        loginBtn.onclick = () => emitChatEvent("auth_login", {}, createEventId());
+        menu.appendChild(loginBtn);
+
+        const signupBtn = document.createElement("button");
+        signupBtn.type = "button";
+        signupBtn.className = "popover-menu-item";
+        signupBtn.innerHTML = `<span class="popover-menu-item-left"><span>✨</span><span>Sign up</span></span><span>›</span>`;
+        signupBtn.onclick = () => emitChatEvent("auth_register", {}, createEventId());
+        menu.appendChild(signupBtn);
+      }
+    }
+
+    function sendToStreamlit(type, extra = {}) {
+      window.parent.postMessage({ isStreamlitMessage: true, type: type, ...extra }, "*");
+    }
+    function createEventId() {
+      return crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random();
+    }
+    function emitChatEvent(action, data, eventId) {
+      sendToStreamlit("streamlit:setComponentValue", {
+        value: { ...data, action: action, event_id: eventId },
+        dataType: "json"
+      });
+    }
+
+    let pendingRequest = null, componentReady = false, serverMessages = [], latestRenderArgs = {};
+    let streamController = null, requestTimer = null, streamText = "";
+    const chatInput = document.getElementById('chat-input');
+    const workspace = document.getElementById('workspace');
+    const chatStream = document.getElementById('chat-stream');
+    const chatBoxWrapper = document.getElementById('chat-box-wrapper');
+    const nxSendButton = document.getElementById("send-btn");
+    const nxSendIcon = nxSendButton.innerHTML;
+    const nxStopIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>`;
+
+    window.scrollChatToBottom = function scrollChatToBottom() {
+      const syncScroll = () => {
+        if (chatStream && workspace.classList.contains("has-messages")) {
+          chatStream.scrollTop = chatStream.scrollHeight;
+        }
+        if (document.scrollingElement) {
+          document.scrollingElement.scrollTop = 0;
+        }
+        window.scrollTo(0, 0);
+      };
+      syncScroll();
+      requestAnimationFrame(() => {
+        syncScroll();
+        setTimeout(syncScroll, 50);
+      });
+    };
+
     let normalSearchActive = false;
     function toggleNormalPill() {
       normalSearchActive = !normalSearchActive;
-      const btn = document.getElementById('normal-toggle-btn');
-      const label = document.getElementById('normal-pill-label');
-      btn.classList.toggle('active-toggle', normalSearchActive);
-      label.textContent = normalSearchActive ? 'Web Tools On' : 'Normal';
-      showToast(normalSearchActive ? 'External tools integration coming soon' : 'Standard Chat mode');
+      document.getElementById('normal-toggle-btn').classList.toggle('active-toggle', normalSearchActive);
+      document.getElementById('normal-pill-label').textContent = normalSearchActive ? 'Web Tools On' : 'Normal';
     }
 
     const modeDropdownBtn = document.getElementById('mode-dropdown-btn');
     const modeMenu = document.getElementById('mode-menu');
-    const selectedModeText = document.getElementById('selected-mode-text');
-    let currentAIMode = 'DeepThink';
-
-    modeDropdownBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      modeMenu.classList.toggle('open');
-    });
-
+    modeDropdownBtn.addEventListener('click', (e) => { e.stopPropagation(); modeMenu.classList.toggle('open'); });
     document.querySelectorAll('.mode-option').forEach(opt => {
       opt.addEventListener('click', () => {
         document.querySelectorAll('.mode-option').forEach(o => {
@@ -1313,731 +2135,519 @@ html, body {
           o.querySelector('.mode-option-title').innerHTML = o.dataset.mode;
         });
         opt.classList.add('selected');
-        currentAIMode = opt.dataset.mode;
-        opt.querySelector('.mode-option-title').innerHTML = `${currentAIMode} <span>✓</span>`;
-        selectedModeText.textContent = currentAIMode;
+        opt.querySelector('.mode-option-title').innerHTML = `${opt.dataset.mode} <span>✓</span>`;
+        document.getElementById('selected-mode-text').textContent = opt.dataset.mode;
         modeMenu.classList.remove('open');
       });
     });
 
-    document.addEventListener('click', () => modeMenu.classList.remove('open'));
-
-    const chatInput = document.getElementById('chat-input');
-    const workspace = document.getElementById('workspace');
-    const chatStream = document.getElementById('chat-stream');
-    let typingTimeout;
-
     chatInput.addEventListener('input', () => {
       chatInput.style.height = 'auto';
       chatInput.style.height = Math.min(chatInput.scrollHeight, 140) + 'px';
-
-      chatBoxWrapper.classList.add('is-typing');
-      clearTimeout(typingTimeout);
-      typingTimeout = setTimeout(() => {
-        chatBoxWrapper.classList.remove('is-typing');
-      }, 900);
     });
-
     chatInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
     });
-
-    document.getElementById('send-btn').addEventListener('click', sendMessage);
-
-
-    let pendingRequest = null;
-    let componentReady = false;
-    let serverMessages = [];
-
-    function sendToStreamlit(type, extra = {}) {
-
-        window.parent.postMessage({
-            isStreamlitMessage: true,
-            type: type,
-            ...extra
-        }, "*");
-
-    }
-
-    function createEventId() {
-
-        return crypto.randomUUID
-            ? crypto.randomUUID()
-            : Date.now() + "-" + Math.random();
-
-    }
+    nxSendButton.addEventListener('click', () => {
+      if (pendingRequest?.type === "direct_streaming") stopGenerating(); else sendMessage();
+    });
 
     function setLoading(active) {
-
-        document.getElementById("send-btn").disabled = active;
-
-        chatInput.disabled = active;
-
-        chatBoxWrapper.classList.toggle(
-            "is-typing",
-            active
-        );
-
+      const canStop = active && pendingRequest?.type === "direct_streaming" && !pendingRequest?.receivedDone;
+      nxSendButton.disabled = active && !canStop;
+      nxSendButton.innerHTML = canStop ? nxStopIcon : nxSendIcon;
+      chatBoxWrapper.classList.toggle("is-typing", active);
     }
 
-    function appendMessage(role, text) {
+    function clearRequestTimer() { clearTimeout(requestTimer); requestTimer = null; }
+    function unlockWorkspace() {
+      clearRequestTimer();
+      pendingRequest = null;
+      setLoading(false);
+    }
 
-        workspace.classList.add("has-messages");
+    function armRequestTimeout(request, ms) {
+      clearRequestTimer();
+      requestTimer = setTimeout(() => {
+        if (pendingRequest !== request) return;
+        if (streamController) { streamController.abort(); streamController = null; }
+        renderMessages(serverMessages);
+        if (request.text) chatInput.value = request.text;
+        unlockWorkspace();
+        showToast("Request timed out.");
+      }, ms);
+    }
 
-        const div = document.createElement("div");
+    function renderMarkdownContent(el, text, role) {
+      const raw = String(text ?? "");
+      if (role !== "ai" || !window.marked || !window.DOMPurify) {
+        el.classList.remove("nx-markdown");
+        el.textContent = raw;
+        el.style.whiteSpace = "pre-wrap";
+        return;
+      }
+      const parsed = marked.parse(raw, { gfm: true, breaks: false, async: false });
+      el.innerHTML = DOMPurify.sanitize(parsed);
+      el.classList.add("nx-markdown");
+      el.querySelectorAll("a").forEach(a => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+    }
 
-        div.className = "msg-row " + role;
+    function appendMessage(role, text, msgId = null, isLastAi = false) {
+      workspace.classList.add("has-messages");
+      const div = document.createElement("div");
+      div.className = "msg-row " + role;
+      if (role === "ai") {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.textContent = "NEXORA AI";
+        div.appendChild(meta);
+      }
+      const content = document.createElement("div");
+      renderMarkdownContent(content, text, role);
+      div.appendChild(content);
 
-        if (role === "ai") {
+      if (role === "ai" && text && text.trim()) {
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
 
-            const meta = document.createElement("div");
+        const speakBtn = document.createElement("button");
+        speakBtn.type = "button";
+        speakBtn.className = "msg-action-btn";
+        speakBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg><span>Speak</span>`;
+        speakBtn.onclick = () => speakTextWithBackend(text, speakBtn);
+        actions.appendChild(speakBtn);
 
-            meta.className = "msg-meta";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "msg-action-btn";
+        copyBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>Copy</span>`;
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.querySelector("span").textContent = "Copied!";
+            setTimeout(() => { copyBtn.querySelector("span").textContent = "Copy"; }, 1600);
+          } catch (e) {
+            copyBtn.querySelector("span").textContent = "Failed";
+          }
+        };
+        actions.appendChild(copyBtn);
 
-            meta.textContent = "NEXORA AI";
-
-            div.appendChild(meta);
-
+        if (isLastAi && typeof msgId === "number" && msgId > 0) {
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "msg-action-btn";
+          retryBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg><span>Retry</span>`;
+          retryBtn.onclick = () => {
+            if (pendingRequest) return;
+            const convId = latestRenderArgs && latestRenderArgs.active_conversation_id;
+            if (typeof convId !== "number" || convId <= 0) {
+              showToast("Conversation ID missing.");
+              return;
+            }
+            const eventId = createEventId();
+            pendingRequest = {
+              type: "request_regenerate_ticket",
+              eventId: eventId,
+              conversationId: convId,
+              messageId: msgId
+            };
+            div.remove();
+            createLiveResponse();
+            setLoading(true);
+            armRequestTimeout(pendingRequest, 30000);
+            emitChatEvent("request_regenerate_ticket", {
+              conversation_id: convId,
+              message_id: msgId
+            }, eventId);
+          };
+          actions.appendChild(retryBtn);
         }
 
-        const content = document.createElement("div");
+        div.appendChild(actions);
+      }
 
-        content.textContent = text;
-
-        content.style.whiteSpace = "pre-wrap";
-
-        content.style.overflowWrap = "anywhere";
-
-        div.appendChild(content);
-
-        chatStream.appendChild(div);
-
-        chatStream.scrollTop = chatStream.scrollHeight;
-
+      chatStream.appendChild(div);
+      chatStream.scrollTop = chatStream.scrollHeight;
     }
 
     function renderMessages(messages) {
+      stopCurrentAudio();
+      document.getElementById("nx-live-response")?.remove();
+      chatStream.replaceChildren();
+      workspace.classList.toggle("has-messages", messages.length > 0);
+      messages.forEach((m, idx) => {
+        const role = m.role === "user" ? "user" : "ai";
+        const isLastAi = role === "ai" && idx === messages.length - 1;
+        appendMessage(role, m.content, m.id ?? null, isLastAi);
+      });
+      window.scrollChatToBottom();
+    }
 
-        chatStream.innerHTML = "";
+    function createLiveResponse() {
+      const row = document.createElement("div");
+      row.id = "nx-live-response";
+      row.className = "msg-row ai";
+      row.innerHTML = `<div class="msg-meta">NEXORA AI</div><div><span id="nx-live-text">Thinking...</span><span class="nx-stream-cursor"></span></div>`;
+      chatStream.appendChild(row);
+      chatStream.scrollTop = chatStream.scrollHeight;
+    }
 
-        workspace.classList.toggle(
-            "has-messages",
-            messages.length > 0
-        );
+    function stopGenerating() {
+      const req = pendingRequest;
+      if (!req || req.type !== "direct_streaming" || req.receivedDone) return;
+      req.stopped = true;
+      req.partialResponse = streamText;
+      if (streamController) streamController.abort();
+      finishStreaming(req, false, "Response stopped.");
+    }
 
-        messages.forEach(message => {
+    function finishStreaming(request, success, result) {
+      if (pendingRequest !== request) return;
+      clearRequestTimer();
+      document.querySelectorAll(".nx-stream-cursor").forEach(c => c.remove());
+      const completionId = createEventId();
+      pendingRequest = {
+        type: "stream_ack",
+        eventId: completionId,
+        requestId: request.eventId,
+        text: request.text,
+        success: success,
+        stopped: request.stopped === true,
+        partialResponse: request.partialResponse || ""
+      };
+      setLoading(true);
+      armRequestTimeout(pendingRequest, 30000);
+      if (success) {
+        emitChatEvent("stream_completed", { request_id: request.eventId, conversation_id: result }, completionId);
+      } else {
+        showToast(result);
+        emitChatEvent("stream_failed", { request_id: request.eventId }, completionId);
+      }
+    }
 
-            appendMessage(
-                message.role === "user" ? "user" : "ai",
-                message.content
-            );
+    async function startDirectStreaming(ticketState, url, request) {
+      if (pendingRequest !== request || (request.type !== "request_stream_ticket" && request.type !== "request_regenerate_ticket")) return;
+      clearRequestTimer();
+      request.type = "direct_streaming";
+      const controller = new AbortController();
+      streamController = controller;
+      setLoading(true);
+      streamText = "";
 
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + ticketState.ticket,
+            "Content-Type": "application/json",
+            "Accept": "application/x-ndjson"
+          },
+          body: JSON.stringify({
+            message: ticketState.message,
+            conversation_id: ticketState.conversation_id ?? null,
+            history: []
+          }),
+          signal: controller.signal
         });
 
+        if (!res.ok || !res.body) throw new Error("Streaming failed: " + res.status);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (pendingRequest !== request) return;
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let nl;
+          while ((nl = buffer.indexOf("\n")) !== -1) {
+            const line = buffer.slice(0, nl).trim();
+            buffer = buffer.slice(nl + 1);
+            if (!line) continue;
+            const ev = JSON.parse(line);
+            if (ev.type === "chunk" && typeof ev.content === "string") {
+              streamText += ev.content;
+              const liveEl = document.getElementById("nx-live-text");
+              if (liveEl) renderMarkdownContent(liveEl, streamText, "ai");
+              chatStream.scrollTop = chatStream.scrollHeight;
+            } else if (ev.type === "error") {
+              throw new Error(ev.message || "AI error");
+            } else if (ev.type === "done") {
+              request.receivedDone = true;
+              finishStreaming(request, true, ev.conversation_id);
+              if (window.__NX_VOICE_AUTO_SPEAK__) {
+                window.__NX_VOICE_AUTO_SPEAK__ = false;
+                if (streamText && streamText.trim()) {
+                  speakTextWithBackend(streamText.trim(), null, (stName) => {
+                    if (typeof setVoiceState === "function") setVoiceState(stName, false);
+                  });
+                }
+              }
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        if (pendingRequest !== request) return;
+        finishStreaming(request, false, err.name === "AbortError" ? "Response stopped." : (err.message || "Connection error."));
+      }
     }
 
     function sendMessage() {
+      window.sendMessage = sendMessage;
+      const text = chatInput.value.trim();
+      if (!text || pendingRequest) return;
+      if (!USER_STATE.loggedIn) { showToast("Please log in from the bottom-left profile menu."); return; }
+      const eventId = createEventId();
+      pendingRequest = { type: "request_stream_ticket", eventId: eventId, text: text };
+      renderMessages(serverMessages);
+      appendMessage("user", text);
+      chatInput.value = "";
+      chatInput.style.height = "28px";
+      createLiveResponse();
+      setLoading(true);
+      armRequestTimeout(pendingRequest, 30000);
+      emitChatEvent("request_stream_ticket", { message: text }, eventId);
+    }
 
-        const text = chatInput.value.trim();
+    function buildConversationRow(conversation, activeId, isPinned, projects) {
+      const row = document.createElement("div");
+      row.className = "conversation-row";
 
-        if (!text || pendingRequest) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "conversation-item" + (conversation.id === activeId ? " active" : "");
+      btn.innerHTML = `<span class="conversation-title">${conversation.title || "New Chat"}</span>`;
+      btn.title = conversation.title || "New Chat";
+      btn.onclick = () => openConversation(conversation.id);
 
-        if (!componentReady) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "history-more-btn";
+      more.textContent = "⋯";
+      more.onclick = (e) => {
+        e.stopPropagation();
+        const existing = row.nextElementSibling;
+        const wasOpen = existing && existing.classList.contains("history-action-menu");
+        document.querySelectorAll(".history-action-menu").forEach(m => m.remove());
+        if (wasOpen) return;
 
-            showToast("Connecting to Nexora AI...");
-            return;
+        const menu = document.createElement("div");
+        menu.className = "history-action-menu";
 
+        const pinBtn = document.createElement("button");
+        pinBtn.type = "button";
+        pinBtn.className = "history-action-btn";
+        pinBtn.textContent = isPinned ? "📌  Unpin chat" : "📌  Pin chat";
+        pinBtn.onclick = () => emitChatEvent("toggle_pin_conversation", { conversation_id: conversation.id }, createEventId());
+        menu.appendChild(pinBtn);
+
+        if (Array.isArray(projects) && projects.length > 0) {
+          const projBtn = document.createElement("button");
+          projBtn.type = "button";
+          projBtn.className = "history-action-btn";
+          projBtn.textContent = "📁  Move to Project";
+          projBtn.onclick = () => {
+            const names = projects.map((p, idx) => `${idx + 1}. ${p.name}`).join("\n");
+            const pick = window.prompt(`Enter project number:\n${names}`, "1");
+            const idx = parseInt(pick, 10) - 1;
+            if (projects[idx]) {
+              emitChatEvent("assign_chat_project", { conversation_id: conversation.id, project_id: projects[idx].id }, createEventId());
+            }
+          };
+          menu.appendChild(projBtn);
         }
 
-        if (!USER_STATE.loggedIn) {
-
-            showToast("Please log in to use Nexora AI.");
-            return;
-
-        }
-
-        if (text.length > 10000) {
-
-            showToast("Message is too long.");
-            return;
-
-        }
-
-        pendingRequest = {
-            type: "send_message",
-            baseline: serverMessages.length,
-            text: text
+        const renameBtn = document.createElement("button");
+        renameBtn.type = "button";
+        renameBtn.className = "history-action-btn";
+        renameBtn.textContent = "✎  Rename";
+        renameBtn.onclick = () => {
+          const next = window.prompt("Rename conversation", conversation.title || "New Chat");
+          if (next && next.trim()) {
+            emitChatEvent("rename_conversation", { conversation_id: conversation.id, title: next.trim() }, createEventId());
+          }
         };
+        menu.appendChild(renameBtn);
 
-        appendMessage("user", text);
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "history-action-btn danger";
+        delBtn.textContent = "⌫  Delete";
+        delBtn.onclick = () => {
+          if (window.confirm("Delete this conversation permanently?")) {
+            emitChatEvent("delete_conversation", { conversation_id: conversation.id, confirmed: true }, createEventId());
+          }
+        };
+        menu.appendChild(delBtn);
 
-        chatInput.value = "";
+        row.after(menu);
+      };
 
-        chatInput.style.height = "28px";
-
-        const thinking = document.createElement("div");
-
-        thinking.id = "thinking-message";
-
-        thinking.className = "msg-row ai";
-
-        thinking.innerHTML = `
-            <div class="msg-meta">NEXORA AI</div>
-            <div class="thinking-text">
-                Thinking
-                <span>.</span><span>.</span><span>.</span>
-            </div>
-        `;
-
-        chatStream.appendChild(thinking);
-
-        chatStream.scrollTop = chatStream.scrollHeight;
-
-        setLoading(true);
-
-        sendToStreamlit("streamlit:setComponentValue", {
-
-            value: {
-
-                action: "send_message",
-
-                message: text,
-
-                event_id: createEventId()
-
-            },
-
-            dataType: "json"
-
-        });
-
+      row.appendChild(btn);
+      row.appendChild(more);
+      return row;
     }
 
-    
+    function renderSidebarLists(conversations, pinnedIds, projects, activeId, historyError) {
+      const pinnedEl = document.getElementById("pinned-list");
+      const recentsEl = document.getElementById("conversation-list");
+      const projectsEl = document.getElementById("projects-list");
 
-function renderConversationHistory(
-    conversations,
-    activeId,
-    historyError
-) {
+      pinnedEl.replaceChildren();
+      recentsEl.replaceChildren();
+      projectsEl.replaceChildren();
 
-    const container = document.getElementById(
-        "conversation-list"
-    );
-
-    container.replaceChildren();
-
-    if (
-        !USER_STATE.loggedIn
-        || historyError
-        || !conversations.length
-    ) {
-
-        const empty = document.createElement("div");
-
-        empty.className = "history-empty";
-
-        empty.textContent = !USER_STATE.loggedIn
-            ? "Log in to view your chats."
-            : historyError || "No conversations yet.";
-
-        container.appendChild(empty);
-
+      if (!USER_STATE.loggedIn) {
+        pinnedEl.innerHTML = `<div class="history-empty">No pinned chats</div>`;
+        recentsEl.innerHTML = `<div class="history-empty">Log in to view your chats.</div>`;
+        projectsEl.innerHTML = `<div class="history-empty">Log in to use projects.</div>`;
         return;
-    }
+      }
 
-    conversations.forEach(conversation => {
+      const pinnedSet = new Set(Array.isArray(pinnedIds) ? pinnedIds : []);
+      const pinnedChats = conversations.filter(c => pinnedSet.has(c.id));
+      const recentChats = conversations.filter(c => !pinnedSet.has(c.id));
 
-        if (
-            !Number.isInteger(conversation.id)
-            || conversation.id <= 0
-        ) return;
+      if (pinnedChats.length === 0) {
+        pinnedEl.innerHTML = `<div class="history-empty">Pin chats from ⋯ menu</div>`;
+      } else {
+        pinnedChats.forEach(c => pinnedEl.appendChild(buildConversationRow(c, activeId, true, projects)));
+      }
 
-        const row = document.createElement("div");
-
-        row.className = "conversation-row";
-
-        const button = document.createElement("button");
-
-        button.type = "button";
-
-        button.className = "conversation-item";
-
-        button.disabled = Boolean(pendingRequest);
-
-        if (conversation.id === activeId) {
-            button.classList.add("active");
+      if (historyError) {
+        recentsEl.innerHTML = `<div class="history-empty">${historyError}</div>`;
+      } else if (recentChats.length === 0) {
+        recentsEl.innerHTML = `<div class="history-empty">No recent chats yet.</div>`;
+      } else {
+        const limit = SHOW_ALL_RECENTS ? recentChats.length : 8;
+        recentChats.slice(0, limit).forEach(c => recentsEl.appendChild(buildConversationRow(c, activeId, false, projects)));
+        if (recentChats.length > 8) {
+          const toggleMore = document.createElement("button");
+          toggleMore.type = "button";
+          toggleMore.className = "nx-show-more-btn";
+          toggleMore.textContent = SHOW_ALL_RECENTS ? "Show less" : `Show more (${recentChats.length - 8})`;
+          toggleMore.onclick = () => {
+            SHOW_ALL_RECENTS = !SHOW_ALL_RECENTS;
+            renderSidebarLists(conversations, pinnedIds, projects, activeId, historyError);
+          };
+          recentsEl.appendChild(toggleMore);
         }
+      }
 
-        const icon = document.createElement("span");
-
-        icon.className = "conversation-icon";
-
-        icon.textContent = "◇";
-
-        const title = document.createElement("span");
-
-        title.className = "conversation-title";
-
-        title.textContent = conversation.title
-            || "New Chat";
-
-        button.title = title.textContent;
-
-        button.appendChild(icon);
-
-        button.appendChild(title);
-
-        button.addEventListener("click", () => {
-
-            openConversation(conversation.id);
-
+      const projList = Array.isArray(projects) ? projects : [];
+      if (projList.length === 0) {
+        projectsEl.innerHTML = `<div class="history-empty">Click + to create a project</div>`;
+      } else {
+        const convMap = new Map(conversations.map(c => [c.id, c]));
+        projList.forEach(proj => {
+          const pRow = document.createElement("div");
+          pRow.className = "conversation-row";
+          const pBtn = document.createElement("button");
+          pBtn.type = "button";
+          pBtn.className = "conversation-item";
+          const count = (proj.chat_ids || []).filter(id => convMap.has(id)).length;
+          pBtn.innerHTML = `<span>📁</span><span class="conversation-title">${proj.name}</span><span style="font-size:11px;color:#6b7082;">${count}</span>`;
+          pBtn.onclick = () => {
+            const firstChatId = (proj.chat_ids || []).find(id => convMap.has(id));
+            if (firstChatId) openConversation(firstChatId);
+            else showToast(`Project "${proj.name}" — move chats here via ⋯ menu`);
+          };
+          pRow.appendChild(pBtn);
+          projectsEl.appendChild(pRow);
         });
-
-        // Three-dot menu button
-
-        const more = document.createElement("button");
-
-        more.type = "button";
-
-        more.className = "history-more-btn";
-
-        more.textContent = "⋯";
-
-        more.setAttribute(
-            "aria-label",
-            "Conversation options"
-        );
-
-        more.disabled = Boolean(pendingRequest);
-
-        more.addEventListener("click", event => {
-
-            event.stopPropagation();
-
-            if (pendingRequest) return;
-
-            const existing = row.nextElementSibling;
-
-            const wasOpen = existing &&
-                existing.classList.contains(
-                    "history-action-menu"
-                );
-
-            document.querySelectorAll(
-                ".history-action-menu"
-            ).forEach(menu => menu.remove());
-
-            if (wasOpen) return;
-
-            const menu = document.createElement("div");
-
-            menu.className = "history-action-menu";
-
-            // Rename button
-
-            const rename = document.createElement("button");
-
-            rename.type = "button";
-
-            rename.className = "history-action-btn";
-
-            rename.textContent = "✎  Rename";
-
-            rename.addEventListener("click", () => {
-
-                renameHistoryConversation(
-                    conversation.id,
-                    conversation.title
-                );
-
-            });
-
-            // Delete button
-
-            const remove = document.createElement("button");
-
-            remove.type = "button";
-
-            remove.className =
-                "history-action-btn danger";
-
-            remove.textContent = "⌫  Delete";
-
-            remove.addEventListener("click", () => {
-
-                deleteHistoryConversation(
-                    conversation.id
-                );
-
-            });
-
-            menu.appendChild(rename);
-
-            menu.appendChild(remove);
-
-            row.after(menu);
-
-        });
-
-        row.appendChild(button);
-
-        row.appendChild(more);
-
-        container.appendChild(row);
-
-    });
-
-}
-
-
-// ==========================================
-// SEND HISTORY ACTION TO STREAMLIT
-// ==========================================
-
-function sendHistoryAction(action, data) {
-
-    if (
-        !componentReady
-        || pendingRequest
-        || !USER_STATE.loggedIn
-    ) return;
-
-    const eventId = createEventId();
-
-    pendingRequest = {
-
-        type: action,
-
-        eventId: eventId
-
-    };
-
-    document.querySelectorAll(
-        ".history-action-menu"
-    ).forEach(menu => menu.remove());
-
-    document.querySelectorAll(
-        ".conversation-item, .history-more-btn"
-    ).forEach(button => {
-
-        button.disabled = true;
-
-    });
-
-    setLoading(true);
-
-    sendToStreamlit(
-        "streamlit:setComponentValue",
-        {
-
-            value: {
-
-                action: action,
-
-                event_id: eventId,
-
-                ...data
-
-            },
-
-            dataType: "json"
-
-        }
-    );
-
-}
-
-
-// ==========================================
-// RENAME CONVERSATION
-// ==========================================
-
-function renameHistoryConversation(
-    conversationId,
-    currentTitle
-) {
-
-    if (pendingRequest) return;
-
-    const value = window.prompt(
-        "Rename conversation",
-        currentTitle || "New Chat"
-    );
-
-    if (value === null) return;
-
-    const title = value.trim();
-
-    if (!title || title.length > 255) {
-
-        showToast(
-            "Enter a title between 1 and 255 characters."
-        );
-
-        return;
+      }
     }
 
-    if (title === currentTitle) return;
-
-    sendHistoryAction(
-        "rename_conversation",
-        {
-
-            conversation_id: conversationId,
-
-            title: title
-
-        }
-    );
-
-}
-
-
-// ==========================================
-// DELETE CONVERSATION
-// ==========================================
-
-function deleteHistoryConversation(
-    conversationId
-) {
-
-    if (pendingRequest) return;
-
-    const confirmed = window.confirm(
-        "Permanently delete this conversation and all its messages?"
-    );
-
-    if (!confirmed) return;
-
-    sendHistoryAction(
-        "delete_conversation",
-        {
-
-            conversation_id: conversationId,
-
-            confirmed: true
-
-        }
-    );
-
-}
-
-function openConversation(conversationId) {
-
-    if (!componentReady || pendingRequest) return;
-
-    if (!USER_STATE.loggedIn) {
-
-        showToast("Please log in first.");
-
-        return;
-
+    function createNewProject() {
+      if (!USER_STATE.loggedIn) { showToast("Log in to create projects."); return; }
+      const name = window.prompt("New Project Name (e.g., Nexora AI, Study, Travel):");
+      if (name && name.trim()) {
+        emitChatEvent("create_project", { name: name.trim() }, createEventId());
+      }
     }
 
-    if (
-        !Number.isInteger(conversationId)
-        || conversationId <= 0
-    ) return;
-
-    const eventId = createEventId();
-
-    pendingRequest = {
-
-        type: "open_conversation",
-
-        eventId: eventId
-
-    };
-
-    closeSidebar();
-
-    setLoading(true);
-
-    sendToStreamlit("streamlit:setComponentValue", {
-
-        value: {
-
-            action: "open_conversation",
-
-            conversation_id: conversationId,
-
-            event_id: eventId
-
-        },
-
-        dataType: "json"
-
-    });
-
-}
-
-function loadSamplePrompt(promptText) {
-
-        closeSidebar();
-
-        if (pendingRequest) return;
-
-        chatInput.value = promptText;
-
-        chatInput.focus();
-
+    function openConversation(conversationId) {
+      if (!componentReady || pendingRequest || !USER_STATE.loggedIn) return;
+      const eventId = createEventId();
+      pendingRequest = { type: "open_conversation", eventId: eventId };
+      closeSidebar();
+      setLoading(true);
+      emitChatEvent("open_conversation", { conversation_id: conversationId }, eventId);
     }
 
     function resetChat() {
-
-        closeSidebar();
-
-        if (pendingRequest) return;
-
-        if (!USER_STATE.loggedIn) {
-
-            showToast("Please log in first.");
-
-            return;
-
-        }
-
-        if (!componentReady) return;
-
-        pendingRequest = {
-            type: "new_chat"
-        };
-
-        setLoading(true);
-
-        sendToStreamlit("streamlit:setComponentValue", {
-
-            value: {
-
-                action: "new_chat",
-
-                event_id: createEventId()
-
-            },
-
-            dataType: "json"
-
-        });
-
+      stopCurrentAudio();
+      closeSidebar();
+      if (!USER_STATE.loggedIn) { showToast("Please log in first."); return; }
+      if (streamController) { streamController.abort(); streamController = null; }
+      const eventId = createEventId();
+      pendingRequest = { type: "new_chat", eventId: eventId };
+      setLoading(true);
+      armRequestTimeout(pendingRequest, 30000);
+      emitChatEvent("new_chat", {}, eventId);
     }
 
-    
-window.addEventListener("message", event => {
+    window.addEventListener("message", event => {
+      if (event.source !== window.parent || event.data?.type !== "streamlit:render") return;
+      const args = event.data.args || {};
+      latestRenderArgs = args;
+      window.__NX_LATEST_PROPS__ = args;
+      componentReady = true;
+      USER_STATE = args.user_state || USER_STATE;
 
-    if (event.source !== window.parent) return;
+      renderProfileDock(USER_STATE);
 
-    if (event.data?.type !== "streamlit:render") return;
+      const incoming = Array.isArray(args.messages) ? args.messages : [];
+      const conversations = Array.isArray(args.conversations) ? args.conversations : [];
+      const pinnedIds = Array.isArray(args.pinned_ids) ? args.pinned_ids : [];
+      const projects = Array.isArray(args.projects) ? args.projects : [];
 
-    const args = event.data.args || {};
+      if (args.event_error && args.last_event_id && !pendingRequest) {
+        showToast(args.event_error);
+      }
 
-    componentReady = true;
-
-    USER_STATE = args.user_state || {
-
-        loggedIn: false,
-
-        name: "Guest User"
-
-    };
-
-    const incoming = Array.isArray(args.messages)
-        ? args.messages
-        : [];
-
-    const conversations = Array.isArray(args.conversations)
-        ? args.conversations
-        : [];
-
-    if (!USER_STATE.loggedIn) {
-
-        pendingRequest = null;
-
+      if (!USER_STATE.loggedIn) {
+        unlockWorkspace();
         serverMessages = [];
-
         renderMessages([]);
-
-        renderConversationHistory([], null, "");
-
-        setLoading(false);
-
+        renderSidebarLists([], [], [], null, "");
         return;
+      }
 
-    }
-
-    if (pendingRequest) {
-
-        
-if (
-    [
-        "open_conversation",
-        "rename_conversation",
-        "delete_conversation"
-    ].includes(pendingRequest.type)
-) {
-
-
-            if (
-                args.last_event_id
-                !== pendingRequest.eventId
-            ) return;
-
-            if (args.event_error) {
-
-                showToast(args.event_error);
-
-            }
-
-        } else {
-
-            const completed =
-                pendingRequest.type === "new_chat"
-                    ? incoming.length === 0
-                    : incoming.length >=
-                        pendingRequest.baseline + 2;
-
-            if (!completed) return;
-
+      if (pendingRequest) {
+        const req = pendingRequest;
+        if (req.type === "request_stream_ticket" || req.type === "request_regenerate_ticket") {
+          if (args.last_event_id !== req.eventId) return;
+          if (args.event_error) {
+            renderMessages(serverMessages);
+            unlockWorkspace();
+            showToast(args.event_error);
+            return;
+          }
+          if (args.stream_ticket && args.stream_ticket.request_id === req.eventId) {
+            const targetUrl = req.type === "request_regenerate_ticket"
+              ? (args.regenerate_stream_url || args.stream_url)
+              : args.stream_url;
+            startDirectStreaming(args.stream_ticket, targetUrl, req);
+          }
+          return;
         }
+        if (req.type === "direct_streaming") return;
+        if (args.last_event_id !== req.eventId) return;
+        unlockWorkspace();
+      }
 
-        pendingRequest = null;
-
-    }
-
-    serverMessages = incoming;
-
-    renderMessages(serverMessages);
-
-    renderConversationHistory(
-
-        conversations,
-
-        args.active_conversation_id,
-
-        args.history_error
-
-    );
-
-    setLoading(false);
-
-});
-
-sendToStreamlit("streamlit:componentReady", {
-
-        apiVersion: 1
-
+      serverMessages = incoming;
+      renderMessages(serverMessages);
+      renderSidebarLists(conversations, pinnedIds, projects, args.active_conversation_id, args.history_error);
+      setLoading(false);
     });
 
-    sendToStreamlit("streamlit:setFrameHeight", {
+    sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
+    sendToStreamlit("streamlit:setFrameHeight", { height: window.innerHeight });
 
-        height: window.innerHeight
-
-    });
-
-    /* 4. VOICE MODE OVERLAY & 3D PARTICLE SPHERE */
     const voiceOverlay = document.getElementById('voice-overlay');
     const voiceHeading = document.getElementById('voice-heading');
     const voiceSubtext = document.getElementById('voice-subtext');
@@ -2045,221 +2655,388 @@ sendToStreamlit("streamlit:componentReady", {
     const voiceDot = document.getElementById('voice-dot');
     const voiceMuteBtn = document.getElementById('voice-mute-btn');
     const voiceStartBtn = document.getElementById('voice-start-btn');
+    const voiceSpeakReplyBtn = document.getElementById('voice-speak-reply-btn');
     const voiceEndBtn = document.getElementById('voice-end-btn');
-
-    let voiceState = 'idle';
-    let isMuted = false;
-    let demoCycleTimer = null;
-    let sphereAngleY = 0;
+    let voiceState = 'idle', isMuted = false, sphereAngleY = 0;
 
     const STATE_META = {
       idle: { title: 'Ready to talk', sub: 'Tap Start conversation to begin', badge: 'VOICE MODE', dot: '#818cf8' },
       listening: { title: 'Listening...', sub: 'Speak in English or Malayalam', badge: 'LISTENING', dot: '#38bdf8' },
-      thinking: { title: 'Thinking...', sub: 'Processing your request', badge: 'THINKING', dot: '#c084fc' },
+      thinking: { title: 'Thinking...', sub: 'Transcribing and generating reply', badge: 'THINKING', dot: '#c084fc' },
       searching: { title: 'Searching tools...', sub: 'Checking TMDB, Duffel & Web tools', badge: 'SEARCHING', dot: '#2dd4bf' },
       speaking: { title: 'Speaking...', sub: 'Nexora AI is responding', badge: 'SPEAKING', dot: '#f472b6' },
-      done: { title: 'Response complete', sub: 'Ready for next turn', badge: 'DONE', dot: '#34d399' },
-      error: { title: 'Connection interrupted', sub: 'Tap Start conversation to retry', badge: 'ERROR', dot: '#fb7185' }
+      error: { title: 'Error', sub: 'Voice request failed', badge: 'ERROR', dot: '#ef4444' },
+      done: { title: 'Response complete', sub: 'Ready for next turn', badge: 'DONE', dot: '#34d399' }
     };
 
     function setVoiceState(newState, keepCycle = false) {
-      if (!keepCycle && demoCycleTimer) {
-        clearInterval(demoCycleTimer);
-        demoCycleTimer = null;
-        voiceStartBtn.textContent = 'Start conversation';
-      }
       voiceState = newState;
       const meta = STATE_META[newState] || STATE_META.idle;
-      if (!isMuted) {
-        voiceHeading.textContent = meta.title;
-        voiceSubtext.textContent = meta.sub;
-      }
+      if (!isMuted) { voiceHeading.textContent = meta.title; voiceSubtext.textContent = meta.sub; }
       voiceBadgeText.textContent = meta.badge;
       voiceDot.style.background = meta.dot;
-      voiceDot.style.boxShadow = `0 0 12px ${meta.dot}`;
     }
 
-    function openVoiceMode() {
-      closeSidebar();
-      voiceOverlay.classList.add('active');
-      voiceOverlay.setAttribute('aria-hidden', 'false');
-    }
-
+    function openVoiceMode() { closeSidebar(); voiceOverlay.classList.add('active'); }
     function closeVoiceMode() {
-      if (demoCycleTimer) {
-        clearInterval(demoCycleTimer);
-        demoCycleTimer = null;
-      }
+      stopCurrentAudio();
+      window.__NX_VOICE_AUTO_SPEAK__ = false;
+      if (typeof window.__NX_STOP_VOICE_MIC__ === 'function') window.__NX_STOP_VOICE_MIC__();
       voiceOverlay.classList.remove('active');
-      voiceOverlay.setAttribute('aria-hidden', 'true');
     }
-
-    voiceStartBtn.addEventListener('click', () => {
-      if (demoCycleTimer) return;
-      isMuted = false;
-      voiceMuteBtn.classList.remove('muted');
-      voiceMuteBtn.textContent = 'Mute';
-      voiceStartBtn.textContent = 'Voice demo running...';
-
-      const sequence = ['listening', 'thinking', 'searching', 'speaking', 'done'];
-      let idx = 0;
-      setVoiceState(sequence[idx], true);
-
-      demoCycleTimer = setInterval(() => {
-        idx = (idx + 1) % sequence.length;
-        setVoiceState(sequence[idx], true);
-      }, 2800);
+    voiceSpeakReplyBtn.addEventListener('click', () => {
+      const lastAi = [...serverMessages].reverse().find(m => (m.role === 'ai' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim());
+      const sample = lastAi ? lastAi.content : 'Hello from Nexora AI. Voice output is active.';
+      speakTextWithBackend(sample, null, (stName) => setVoiceState(stName, false));
     });
-
     voiceMuteBtn.addEventListener('click', () => {
       isMuted = !isMuted;
+      voiceMuteBtn.textContent = isMuted ? 'Unmute' : 'Mute';
       if (isMuted) {
-        voiceMuteBtn.classList.add('muted');
-        voiceMuteBtn.textContent = 'Unmute';
+        stopCurrentAudio();
         voiceHeading.textContent = 'Microphone muted';
-        voiceSubtext.textContent = 'Tap Unmute to resume audio input';
+        voiceSubtext.textContent = 'Tap Unmute to resume';
       } else {
-        voiceMuteBtn.classList.remove('muted');
-        voiceMuteBtn.textContent = 'Mute';
         setVoiceState(voiceState, Boolean(demoCycleTimer));
       }
     });
-
     voiceEndBtn.addEventListener('click', () => {
-      if (demoCycleTimer) {
-        clearInterval(demoCycleTimer);
-        demoCycleTimer = null;
-      }
-      isMuted = false;
-      voiceMuteBtn.classList.remove('muted');
-      voiceMuteBtn.textContent = 'Mute';
-      voiceStartBtn.textContent = 'Start conversation';
+      stopCurrentAudio();
+      window.__NX_VOICE_AUTO_SPEAK__ = false;
+      if (typeof window.__NX_STOP_VOICE_MIC__ === 'function') window.__NX_STOP_VOICE_MIC__();
+      isMuted = false; voiceMuteBtn.textContent = 'Mute'; voiceStartBtn.textContent = 'Start conversation';
       setVoiceState('idle', false);
-      voiceHeading.textContent = 'Ready to talk';
-      voiceSubtext.textContent = 'Conversation ended';
     });
 
     const pCanvas = document.getElementById('particle-sphere-canvas');
     const pCtx = pCanvas.getContext('2d');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    pCanvas.width = 320 * dpr;
-    pCanvas.height = 320 * dpr;
-    pCtx.scale(dpr, dpr);
-
-    const numPoints = 760;
+    pCanvas.width = 320 * dpr; pCanvas.height = 320 * dpr; pCtx.scale(dpr, dpr);
     const spherePoints = [];
     const goldenRatio = (1 + Math.sqrt(5)) / 2;
-
-    for (let i = 0; i < numPoints; i++) {
+    for (let i = 0; i < 760; i++) {
       const theta = (2 * Math.PI * i) / goldenRatio;
-      const phi = Math.acos(1 - (2 * (i + 0.5)) / numPoints);
-      spherePoints.push({
-        x: Math.cos(theta) * Math.sin(phi),
-        y: Math.sin(theta) * Math.sin(phi),
-        z: Math.cos(phi),
-        phi: phi,
-        theta: theta,
-        seed: i * 0.09
-      });
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / 760);
+      spherePoints.push({ x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi), phi, theta, seed: i * 0.09 });
     }
-
     function renderParticleSphere() {
       pCtx.clearRect(0, 0, 320, 320);
-      const cx = 160;
-      const cy = 160;
-      const baseRadius = 102;
-      const t = performance.now() * 0.001;
-
-      let rotSpeed = 0.0045;
-      if (voiceState === 'thinking') rotSpeed = 0.026;
-      else if (voiceState === 'searching') rotSpeed = 0.015;
-      else if (voiceState === 'speaking') rotSpeed = 0.012;
-      else if (voiceState === 'listening') rotSpeed = 0.009;
-
-      const cosY = Math.cos(sphereAngleY);
-      const sinY = Math.sin(sphereAngleY);
-      const cosX = Math.cos(0.28);
-      const sinX = Math.sin(0.28);
-      const scanY = Math.sin(t * 2.8);
-
+      const cx = 160, cy = 160, baseRadius = 102, t = performance.now() * 0.001;
+      const cosY = Math.cos(sphereAngleY), sinY = Math.sin(sphereAngleY), cosX = Math.cos(0.28), sinX = Math.sin(0.28);
       for (let i = 0; i < spherePoints.length; i++) {
         const pt = spherePoints[i];
-        let r = baseRadius;
-        let jitterX = 0;
-        let jitterY = 0;
-        let rCol = 135, gCol = 140, bCol = 215;
-        let sizeBoost = 1.0;
-
-        if (voiceState === 'idle') {
-          r = baseRadius + Math.sin(t * 1.8 + pt.seed) * 2.0;
-          rCol = 132; gCol = 138; bCol = 212;
-        } else if (voiceState === 'listening') {
-          const wave = Math.sin(t * 5.2 - pt.phi * 5.0) * 6.5 + Math.cos(t * 3.8 + pt.theta * 3.0) * 3.5;
-          r = baseRadius + wave;
-          rCol = 56; gCol = 189; bCol = 248;
-          sizeBoost = 1.25;
-        } else if (voiceState === 'thinking') {
-          const vortex = Math.sin(t * 7.0 + pt.y * 6.0 + pt.theta * 2.0) * 9.0;
-          r = baseRadius * 0.88 + vortex;
-          rCol = 192; gCol = 132; bCol = 252;
-          sizeBoost = 1.2;
-        } else if (voiceState === 'searching') {
-          const distToScan = Math.abs(pt.y - scanY);
-          const scanHighlight = Math.max(0, 1 - distToScan * 4.2);
-          r = baseRadius + scanHighlight * 11.0;
-          rCol = 45 + scanHighlight * 40;
-          gCol = 212 + scanHighlight * 43;
-          bCol = 191 + scanHighlight * 64;
-          sizeBoost = 1.0 + scanHighlight * 0.85;
-        } else if (voiceState === 'speaking') {
-          const speechEnvelope = Math.abs(Math.sin(t * 6.5)) * 0.65 + Math.abs(Math.cos(t * 11.2)) * 0.35;
-          const harmonic = Math.sin(pt.theta * 4.0 + t * 8.0) * Math.sin(pt.phi * 5.0 - t * 6.0);
-          r = baseRadius + harmonic * 16.0 * speechEnvelope;
-          rCol = 236 - Math.abs(harmonic) * 90;
-          gCol = 72 + Math.abs(harmonic) * 120;
-          bCol = 153 + Math.abs(harmonic) * 102;
-          sizeBoost = 1.15 + speechEnvelope * 0.55;
-        } else if (voiceState === 'done') {
-          r = baseRadius + Math.sin(t * 2.5) * 3.0;
-          rCol = 52; gCol = 211; bCol = 153;
-          sizeBoost = 1.15;
-        } else if (voiceState === 'error') {
-          const shake = Math.sin(t * 28.0 + pt.seed) * 3.5;
-          r = baseRadius + Math.sin(t * 9.0) * 4.0;
-          jitterX = shake;
-          jitterY = Math.cos(t * 24.0 + pt.seed) * 2.5;
-          rCol = 251; gCol = 113; bCol = 133;
-          sizeBoost = 1.25;
-        }
-
-        const x = pt.x * r;
-        const y = pt.y * r;
-        const z = pt.z * r;
-
-        const x1 = x * cosY - z * sinY;
-        const z1 = z * cosY + x * sinY;
-        const y2 = y * cosX - z1 * sinX;
-        const z2 = z1 * cosX + y * sinX;
-
-        const fov = 340;
-        const scale = fov / (fov + z2 + 130);
-        const projX = cx + x1 * scale + jitterX;
-        const projY = cy + y2 * scale + jitterY;
-
-        const depthNorm = (z2 + baseRadius) / (2 * baseRadius);
-        const alpha = Math.max(0.14, (1 - depthNorm * 0.76));
-        const dotSize = Math.max(0.95, (1 - depthNorm * 0.48) * 1.55 * sizeBoost);
-
+        const r = baseRadius + Math.sin(t * 2.2 + pt.seed) * (voiceState === 'idle' ? 2 : 7);
+        const x = pt.x * r, y = pt.y * r, z = pt.z * r;
+        const x1 = x * cosY - z * sinY, z1 = z * cosY + x * sinY;
+        const y2 = y * cosX - z1 * sinX, z2 = z1 * cosX + y * sinX;
+        const scale = 340 / (340 + z2 + 130);
         pCtx.beginPath();
-        pCtx.arc(projX, projY, dotSize, 0, Math.PI * 2);
-        pCtx.fillStyle = `rgba(${Math.round(rCol)}, ${Math.round(gCol)}, ${Math.round(bCol)}, ${alpha.toFixed(2)})`;
+        pCtx.arc(cx + x1 * scale, cy + y2 * scale, 1.5, 0, Math.PI * 2);
+        pCtx.fillStyle = voiceState === 'speaking' ? 'rgba(236, 72, 153, 0.78)' : 'rgba(135, 145, 235, 0.75)';
         pCtx.fill();
       }
-
-      sphereAngleY += rotSpeed;
+      sphereAngleY += (voiceState === 'thinking' ? 0.024 : 0.006);
       requestAnimationFrame(renderParticleSphere);
     }
     renderParticleSphere();
+  </script>
+
+  <script>
+    window.openPluginsPage = function(bannerMsg) {
+      const existing = document.getElementById("nx-plugins-view");
+      if (existing) existing.remove();
+      const props = window.__NX_LATEST_PROPS__ || {};
+      const gw = props.google_workspace || {};
+      const connected = Boolean(gw.connected);
+      const email = gw.email || "";
+      const connectUrl = props.google_connect_url || "";
+      const view = document.createElement("div");
+      view.id = "nx-plugins-view";
+      view.style.cssText = "position:fixed;inset:0;background:#06070c;z-index:9998;overflow-y:auto;padding:32px 32px 56px;font-family:Inter,sans-serif;color:#f4f5f9;";
+      const plugins = [
+        { id: "gmail", name: "Gmail", desc: "Read and manage Gmail messages", icon: "M", bg: "linear-gradient(135deg,#ea4335,#fbbc05)", oauth: true },
+        { id: "calendar", name: "Google Calendar", desc: "Read and manage calendar events", icon: "31", bg: "linear-gradient(135deg,#4285f4,#34a853)", oauth: true },
+        { id: "drive", name: "Google Drive", desc: "Search and read Drive documents", icon: "▲", bg: "linear-gradient(135deg,#0f9d58,#4285f4)", oauth: true },
+        { id: "web", name: "Web & Travel Search", desc: "Real-time search, flights, hotels & movies", icon: "🌐", bg: "linear-gradient(135deg,#6366f1,#8b5cf6)", oauth: false }
+      ];
+      const cardsHtml = plugins.map(p => {
+        const isConn = !p.oauth || connected;
+        const actionHtml = isConn
+          ? `<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11.5px;font-weight:600;color:#34d399;background:rgba(52,211,153,0.12);padding:4px 10px;border-radius:999px;">Connected</span>${p.oauth ? `<button type="button" class="nx-pl-disc" style="background:transparent;border:none;color:#8a8f9e;font-size:16px;cursor:pointer;" title="Disconnect">•••</button>` : ""}</div>`
+          : `<button type="button" class="nx-pl-add" data-name="${p.name}" data-plugin="${p.id}" style="width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:#cbd5e1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);cursor:pointer;" title="Connect ${p.name}">+</button>`;
+        return `
+          <div class="nx-pl-card" data-search="${p.name.toLowerCase()} ${p.desc.toLowerCase()}" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:14px;background:#0d1018;border:1px solid rgba(255,255,255,0.07);">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:42px;height:42px;border-radius:11px;background:${p.bg};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;flex-shrink:0;">${p.icon}</div>
+              <div>
+                <div style="font-size:14.5px;font-weight:600;color:#f4f5f9;">${p.name}</div>
+                <div style="font-size:12.5px;color:#8a8f9e;margin-top:2px;">${p.desc}</div>
+              </div>
+            </div>
+            ${actionHtml}
+          </div>
+        `;
+      }).join("");
+      const autoMsg = bannerMsg || (connected ? `Successfully connected your Gmail${email ? " (" + email + ")" : ""}, Calendar & Drive!` : "");
+      view.innerHTML = `
+        <div style="max-width:860px;margin:0 auto;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+            <div>
+              <h2 style="font-size:24px;font-weight:700;margin:0;">Plugins</h2>
+              <div style="font-size:13px;color:#8a8f9e;margin-top:4px;">Connect apps to let Nexora AI read emails, check schedules & search files</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input id="nx-pl-search" type="text" placeholder="Search plugins..." style="background:#121521;border:1px solid rgba(255,255,255,0.1);border-radius:999px;padding:8px 16px;color:#f4f5f9;font-size:13px;outline:none;width:210px;" />
+              <button id="nx-pl-refresh" type="button" style="background:#151824;border:1px solid rgba(255,255,255,0.1);color:#e2e8f0;padding:8px 14px;border-radius:999px;font-size:12.5px;cursor:pointer;">Refresh</button>
+              <button id="nx-pl-back" type="button" style="background:#f4f5f9;border:none;color:#06070c;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;">← Back to Chat</button>
+            </div>
+          </div>
+          <div id="nx-pl-banner" style="display:${autoMsg ? "flex" : "none"};align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;font-size:13.5px;font-weight:500;margin-bottom:18px;">
+            <span>✅</span><span id="nx-pl-banner-text">${autoMsg}</span>
+          </div>
+          <div style="font-size:13px;font-weight:600;color:#cbd5e1;margin-bottom:12px;">Available Plugins ›</div>
+          <div id="nx-pl-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;">${cardsHtml}</div>
+        </div>
+      `;
+      document.body.appendChild(view);
+      const sb = document.getElementById("sidebar-drawer") || document.querySelector(".sidebar-drawer");
+      const bd = document.getElementById("sidebar-backdrop") || document.querySelector(".sidebar-backdrop");
+      if (sb) sb.classList.remove("open");
+      if (bd) bd.classList.remove("open");
+
+      document.getElementById("nx-pl-back").onclick = () => {
+        view.remove();
+        if (typeof window.scrollChatToBottom === "function") {
+          window.scrollChatToBottom();
+        }
+      };
+
+      document.getElementById("nx-pl-refresh").onclick = () => { view.remove(); emitChatEvent("google_workspace_connect", {}, createEventId()); };
+      document.getElementById("nx-pl-search").oninput = (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        view.querySelectorAll(".nx-pl-card").forEach(c => { c.style.display = c.dataset.search.includes(q) ? "flex" : "none"; });
+      };
+      view.querySelectorAll(".nx-pl-add").forEach(a => {
+        a.onclick = (e) => {
+          e.preventDefault();
+          const latestProps = window.__NX_LATEST_PROPS__ || {};
+          const url = latestProps.google_connect_url || connectUrl || "";
+          const b = document.getElementById("nx-pl-banner");
+          const bt = document.getElementById("nx-pl-banner-text");
+          if (b && bt) {
+            bt.textContent = url
+              ? `Opening Google sign-in for ${a.dataset.name}... After approving, click Refresh to confirm connection.`
+              : "Google connect URL unavailable. Check that you are logged in and GOOGLE_CLIENT_ID is set in backend/.env.";
+            b.style.display = "flex";
+          }
+          if (url) {
+            const opened = window.open(url, "_blank", "noopener,noreferrer");
+            if (!opened && window.top) {
+              window.top.location.href = url;
+            }
+            if (typeof emitChatEvent === "function" && typeof createEventId === "function") {
+              emitChatEvent("google_workspace_connect", { plugin: a.dataset.plugin || a.dataset.name || "google" }, createEventId());
+            }
+          }
+        };
+      });
+      view.querySelectorAll(".nx-pl-disc").forEach(btn => {
+        btn.onclick = () => { view.remove(); emitChatEvent("google_workspace_disconnect", {}, createEventId()); };
+      });
+    };
+    window.openGoogleWorkspaceModal = window.openPluginsPage;
+
+(function setupRealLiveVoiceStt() {
+  const startBtn = document.getElementById("voice-start-btn");
+  const endBtn = document.getElementById("voice-end-btn");
+  if (!startBtn) return;
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let activeStream = null;
+  let isRecording = false;
+
+  function getSttUrl() {
+    const args = window.__NX_LATEST_PROPS__ || latestRenderArgs || {};
+    if (typeof args.stt_url === "string" && args.stt_url.trim()) {
+      return args.stt_url.trim();
+    }
+    if (typeof getTtsUrl === "function") {
+      return getTtsUrl().replace(/\/voice\/tts$/, "/voice/stt");
+    }
+    return "http://127.0.0.1:8000/api/voice/stt";
+  }
+
+  function cleanupStream() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      try { mediaRecorder.onstop = null; mediaRecorder.stop(); } catch (_) {}
+    }
+    if (activeStream) {
+      activeStream.getTracks().forEach(t => {
+        try { t.stop(); } catch (_) {}
+      });
+      activeStream = null;
+    }
+    mediaRecorder = null;
+    audioChunks = [];
+    isRecording = false;
+  }
+  window.__NX_STOP_VOICE_MIC__ = cleanupStream;
+
+  async function sendAudioToStt(blob, mimeType) {
+    if (!blob || blob.size === 0) {
+      setVoiceState("error", false);
+      startBtn.textContent = "Start conversation";
+      showToast("No audio captured from microphone.");
+      return;
+    }
+
+    setVoiceState("thinking", false);
+    startBtn.textContent = "Transcribing...";
+
+    try {
+      const m = (mimeType || "").toLowerCase();
+      const ext = m.includes("mp4") || m.includes("m4a") ? "mp4" : (m.includes("wav") ? "wav" : (m.includes("ogg") ? "ogg" : "webm"));
+      const formData = new FormData();
+      formData.append("audio", blob, `nexora_voice.${ext}`);
+      formData.append("language_hint", "auto");
+
+      const res = await fetch(getSttUrl(), {
+        method: "POST",
+        body: formData
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`STT HTTP ${res.status} ${errText}`);
+      }
+
+      const data = await res.json();
+      const transcript = String((data && data.transcript) || "").trim();
+      console.log("NEXORA_STT_TRANSCRIPT:", transcript);
+
+      if (!transcript) {
+        setVoiceState("idle", false);
+        startBtn.textContent = "Start conversation";
+        showToast("Empty speech detected. Speak clearly and tap Stop & send.");
+        return;
+      }
+
+      if (typeof voiceSubtext !== "undefined" && voiceSubtext) {
+        voiceSubtext.textContent = `You asked: "${transcript}"`;
+      }
+
+      const inputEl = (typeof chatInput !== "undefined" && chatInput)
+        ? chatInput
+        : (document.getElementById("chat-input") || document.querySelector("textarea"));
+
+      if (inputEl) {
+        inputEl.value = transcript;
+        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        inputEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      window.__NX_VOICE_AUTO_SPEAK__ = true;
+
+      let dispatched = false;
+      if (typeof window.sendMessage === "function") {
+        window.sendMessage();
+        dispatched = true;
+      } else if (typeof sendMessage === "function") {
+        sendMessage();
+        dispatched = true;
+      }
+
+      if (!dispatched && typeof emitChatEvent === "function" && typeof createEventId === "function") {
+        emitChatEvent("request_stream_ticket", { message: transcript }, createEventId());
+        dispatched = true;
+      }
+
+      console.log("NEXORA_VOICE_DISPATCHED:", dispatched, transcript);
+    } catch (err) {
+      console.error("NEXORA_STT_ERROR:", err);
+      setVoiceState("error", false);
+      showToast("STT failed: " + (err.message || "error"));
+    } finally {
+      startBtn.textContent = "Start conversation";
+    }
+  }
+
+  const freshStartBtn = startBtn.cloneNode(true);
+  startBtn.parentNode.replaceChild(freshStartBtn, startBtn);
+  freshStartBtn.textContent = "Start conversation";
+
+  freshStartBtn.addEventListener("click", async () => {
+    if (typeof demoCycleTimer !== "undefined" && demoCycleTimer) {
+      clearInterval(demoCycleTimer);
+    }
+
+    if (!isRecording) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast("Microphone recording is not supported in this browser context.");
+        return;
+      }
+      try {
+        isMuted = false;
+        if (typeof voiceMuteBtn !== "undefined" && voiceMuteBtn) voiceMuteBtn.textContent = "Mute";
+        activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+        const chosenMime = preferredTypes.find(t => MediaRecorder.isTypeSupported(t)) || "";
+        mediaRecorder = chosenMime ? new MediaRecorder(activeStream, { mimeType: chosenMime }) : new MediaRecorder(activeStream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            audioChunks.push(ev.data);
+          }
+        };
+
+        mediaRecorder.onstop = async () => {
+          const mime = mediaRecorder ? mediaRecorder.mimeType : "audio/webm";
+          const capturedBlob = new Blob(audioChunks, { type: mime || "audio/webm" });
+          cleanupStream();
+          await sendAudioToStt(capturedBlob, mime);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        setVoiceState("listening", false);
+        freshStartBtn.textContent = "Stop & send";
+      } catch (err) {
+        cleanupStream();
+        setVoiceState("idle", false);
+        freshStartBtn.textContent = "Start conversation";
+        showToast("Mic permission denied or unavailable: " + (err.message || "error"));
+      }
+    } else {
+      freshStartBtn.textContent = "Processing...";
+      try {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        } else {
+          cleanupStream();
+          setVoiceState("idle", false);
+          freshStartBtn.textContent = "Start conversation";
+        }
+      } catch (_) {
+        cleanupStream();
+        setVoiceState("idle", false);
+        freshStartBtn.textContent = "Start conversation";
+      }
+    }
+  });
+
+  if (endBtn) {
+    endBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        try { mediaRecorder.onstop = null; mediaRecorder.stop(); } catch (_) {}
+      }
+      cleanupStream();
+      setVoiceState("idle", false);
+      freshStartBtn.textContent = "Start conversation";
+    });
+  }
+})();
   </script>
 </body>
 </html>

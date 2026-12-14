@@ -66,8 +66,6 @@ def stream_message(
 
         response.encoding = "utf-8"
 
-        completed = False
-
         for line in response.iter_lines(
             chunk_size=1,
             decode_unicode=True
@@ -79,7 +77,9 @@ def stream_message(
             event = json.loads(line)
 
             if not isinstance(event, dict):
-                raise ValueError("Invalid streaming event.")
+                raise ValueError(
+                    "Invalid streaming event."
+                )
 
             event_type = event.get("type")
 
@@ -88,8 +88,6 @@ def stream_message(
                 yield event
 
             elif event_type == "done":
-
-                completed = True
 
                 yield event
 
@@ -101,9 +99,36 @@ def stream_message(
 
                 return
 
-        if not completed:
+        yield {
+            "type": "error",
+            "message": "Streaming connection interrupted."
+        }
 
-            yield {
-                "type": "error",
-                "message": "Streaming connection interrupted."
-            }
+
+# ==========================================
+# CREATE SECURE STREAMING TICKET
+# ==========================================
+
+def get_streaming_ticket(
+    message: str,
+    access_token: str,
+    conversation_id: int | None = None
+):
+
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Accept": "application/json"
+    }
+
+    payload = {
+        "message": message.strip(),
+        "conversation_id": conversation_id,
+        "history": []
+    }
+
+    return requests.post(
+        f"{BASE_URL}/chat/ticket",
+        json=payload,
+        headers=headers,
+        timeout=15
+    )

@@ -1,3 +1,4 @@
+from time import monotonic
 import streamlit as st
 import requests
 
@@ -75,6 +76,11 @@ def show_login():
                 st.session_state["user"] = user
                 st.session_state["role"] = role
                 st.session_state["auth_view"] = None
+                st.session_state["nx_cache_owner"] = access_token
+                st.session_state["nx_profile_cache"] = {
+                    "data": user,
+                    "time": monotonic()
+                }
 
                 st.session_state["current_page"] = (
                     "admin" if role == "ADMIN" else "workspace"

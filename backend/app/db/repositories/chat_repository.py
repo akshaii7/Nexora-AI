@@ -1,3 +1,4 @@
+
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
@@ -51,7 +52,7 @@ class ChatRepository:
             self.db.scalars(statement).all()
         )
 
-    # Get single conversation with ownership check
+    # Get conversation with ownership check
 
     def get_conversation(
         self,
@@ -66,7 +67,7 @@ class ChatRepository:
 
         return self.db.scalar(statement)
 
-    # Save message
+    # Save single message
 
     def create_message(
         self,
@@ -100,7 +101,46 @@ class ChatRepository:
 
         return message
 
-    # Get conversation messages
+    # Optimized chat saving
+
+    def create_chat_pair(
+        self,
+        conversation_id: int,
+        user_id: int,
+        message: str,
+        response: str
+    ) -> bool:
+
+        conversation = self.get_conversation(
+            conversation_id,
+            user_id
+        )
+
+        if conversation is None:
+            return False
+
+        user_message = Message(
+            conversation_id=conversation_id,
+            role="user",
+            content=message
+        )
+
+        ai_message = Message(
+            conversation_id=conversation_id,
+            role="assistant",
+            content=response
+        )
+
+        self.db.add_all([
+            user_message,
+            ai_message
+        ])
+
+        conversation.updated_at = func.now()
+
+        return True
+
+    # Get all conversation messages
 
     def get_messages(
         self,
@@ -124,6 +164,37 @@ class ChatRepository:
         return list(
             self.db.scalars(statement).all()
         )
+
+    # Get recent messages for AI context
+
+    def get_recent_messages(
+        self,
+        conversation_id: int,
+        user_id: int,
+        limit: int = 20
+    ) -> list[Message]:
+
+        limit = max(1, min(limit, 100))
+
+        statement = (
+            select(Message)
+            .join(
+                Conversation,
+                Conversation.id == Message.conversation_id
+            )
+            .where(
+                Message.conversation_id == conversation_id,
+                Conversation.user_id == user_id
+            )
+            .order_by(Message.id.desc())
+            .limit(limit)
+        )
+
+        messages = list(
+            self.db.scalars(statement).all()
+        )
+
+        return list(reversed(messages))
 
     # Rename conversation
 
@@ -169,3 +240,78 @@ class ChatRepository:
         self.db.flush()
 
         return True
+        # ==========================================
+    # GET LATEST AI MESSAGE FOR REGENERATION
+    # ==========================================
+
+    def get_regenerate_target(
+        self,
+        conversation_id: int,
+        user_id: int,
+        message_id: int
+    ) -> Message | None:
+
+        conversation = self.get_conversation(
+            conversation_id=conversation_id,
+            user_id=user_id
+        )
+
+        if conversation is None:
+            return None
+
+        statement = (
+            select(Message)
+            .where(
+                Message.conversation_id == conversation_id
+            )
+            .order_by(Message.id.desc())
+            .limit(1)
+        )
+
+        message = self.db.scalar(statement)
+
+        if message is None:
+            return None
+
+        if message.id != message_id:
+            return None
+
+        if message.role != "assistant":
+            return None
+
+        return message
+
+    # ==========================================
+    # GET CONTEXT BEFORE TARGET MESSAGE
+    # ==========================================
+
+    def get_regenerate_context(
+        self,
+        conversation_id: int,
+        user_id: int,
+        message_id: int,
+        limit: int = 21
+    ) -> list[Message]:
+
+        limit = max(1, min(limit, 21))
+
+        statement = (
+            select(Message)
+            .join(
+                Conversation,
+                Conversation.id == Message.conversation_id
+            )
+            .where(
+                Conversation.user_id == user_id,
+                Message.conversation_id == conversation_id,
+                Message.id < message_id
+            )
+            .order_by(Message.id.desc())
+            .limit(limit)
+        )
+
+        messages = list(
+            self.db.scalars(statement).all()
+        )
+
+        return list(reversed(messages))

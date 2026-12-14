@@ -1,14 +1,47 @@
 import json
+import asyncio
+import anyio
 import logging
+import time
+
+from app.agents.graph import nexora_agent
+from app.agents.nodes import router_node
+
+from threading import Lock
+
+import jwt
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from google.genai import errors
+
 from sqlalchemy.orm import Session
 
-from app.db.session import get_db
+from app.db.session import get_db, SessionLocal
+
+from app.db.models.user import User
+
 from app.api.dependencies import get_current_user
+
+
+from app.core.security import (
+    create_regenerate_ticket,
+    decode_regenerate_ticket
+)
+
+
+from app.schemas.chat import (
+    RegenerateRequest,
+    RegenerateResponse
+)
+
+from app.core.security import (
+    create_streaming_ticket,
+    decode_streaming_ticket,
+    verify_streaming_message
+)
 
 from app.schemas.chat import (
     ChatRequest,
@@ -18,7 +51,8 @@ from app.schemas.chat import (
 
 from app.services.ai_service import (
     generate_response,
-    generate_stream_response
+    generate_stream_response,
+    generate_async_stream_response
 )
 
 from app.services.conversation_service import (
@@ -28,11 +62,87 @@ from app.services.conversation_service import (
 
 logger = logging.getLogger(__name__)
 
+performance_logger = logging.getLogger("uvicorn.error")
+
+
+def log_performance(label, started_at):
+
+    elapsed = (
+        time.perf_counter() - started_at
+    ) * 1000
+
+    performance_logger.info(
+        "[NX PERF] %s: %.2f ms",
+        label,
+        elapsed
+    )
+
 
 router = APIRouter(
     prefix="/chat",
     tags=["Chat"]
 )
+
+
+ticket_bearer = HTTPBearer(
+    auto_error=False,
+    scheme_name="StreamingTicket"
+)
+
+
+# ==========================================
+# SINGLE-USE STREAMING TICKETS
+# ==========================================
+
+used_tickets: dict[str, float] = {}
+
+ticket_lock = Lock()
+
+
+def consume_streaming_ticket(
+    ticket_id: str,
+    expires_at: float
+):
+
+    now = time.time()
+
+    with ticket_lock:
+
+        # Remove expired tickets
+
+        expired_tickets = [
+
+            key
+
+            for key, expiry in used_tickets.items()
+
+            if expiry <= now
+
+        ]
+
+        for key in expired_tickets:
+
+            used_tickets.pop(key, None)
+
+        # Check ticket expiry
+
+        if expires_at <= now:
+
+            raise HTTPException(
+                status_code=401,
+                detail="Streaming ticket expired."
+            )
+
+        # Prevent duplicate ticket usage
+
+        if ticket_id in used_tickets:
+
+            raise HTTPException(
+                status_code=409,
+                detail="Streaming ticket already used."
+            )
+
+        used_tickets[ticket_id] = expires_at
 
 
 # ==========================================
@@ -50,23 +160,23 @@ def load_history(
 
         return fallback_history
 
-    service.get_conversation(
+    previous_messages = service.get_recent_messages(
         conversation_id=conversation_id,
-        user_id=user_id
-    )
-
-    previous_messages = service.get_messages(
-        conversation_id=conversation_id,
-        user_id=user_id
+        user_id=user_id,
+        limit=20
     )
 
     return [
+
         ChatMessage(
             role=item.role,
             content=item.content[:30000]
         )
-        for item in previous_messages[-20:]
+
+        for item in previous_messages
+
         if item.content.strip()
+
     ]
 
 
@@ -131,8 +241,6 @@ def send_message(
 
     try:
 
-        # Load previous conversation memory
-
         history = load_history(
             service=service,
             conversation_id=request.conversation_id,
@@ -140,18 +248,22 @@ def send_message(
             fallback_history=request.history
         )
 
-        # Release database transaction before AI call
-
         db.rollback()
 
-        # Generate normal Gemini response
+        agent_result = nexora_agent.invoke({
+            "user_id": user_id,
+            "conversation_id": request.conversation_id,
+            "message": message,
+            "history": [
+                item.model_dump() for item in history
+            ],
+            "web_tools": True,
+        })
 
-        answer = generate_response(
-            message=message,
-            history=history
+        answer = agent_result.get(
+            "final_response",
+            "No response generated."
         )
-
-        # Save completed conversation
 
         conversation_id = save_conversation(
             service=service,
@@ -199,19 +311,75 @@ def send_message(
 
 
 # ==========================================
-# REAL-TIME STREAMING ENDPOINT
+# CREATE STREAMING TICKET
 # ==========================================
 
-@router.post("/stream")
-def stream_message(
+@router.post("/ticket")
+def issue_streaming_ticket(
     request: ChatRequest,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
 
-    service = ConversationService(db)
+    message = request.message.strip()
+
+    if not message:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Message cannot be empty."
+        )
 
     user_id = current_user.id
+
+    conversation_id = request.conversation_id
+
+    service = ConversationService(db)
+
+    ticket_started = time.perf_counter()
+
+    # Verify conversation ownership
+
+    if conversation_id is not None:
+
+        service.get_conversation(
+            conversation_id=conversation_id,
+            user_id=user_id
+        )
+
+    ticket = create_streaming_ticket(
+        user_id=user_id,
+        message=message,
+        conversation_id=conversation_id
+    )
+
+    log_performance(
+        "Ticket generation",
+        ticket_started
+    )
+
+    return {
+
+        "ticket": ticket,
+
+        "token_type": "bearer",
+
+        "expires_in": 60
+
+    }
+
+
+# ==========================================
+# SHARED STREAMING RESPONSE
+# ==========================================
+
+def build_streaming_response(
+    request: ChatRequest,
+    user_id: int,
+    db: Session
+):
+
+    service = ConversationService(db)
 
     conversation_id = request.conversation_id
 
@@ -224,9 +392,7 @@ def stream_message(
             detail="Message cannot be empty."
         )
 
-    # ======================================
-    # LOAD DATABASE MEMORY
-    # ======================================
+    history_started = time.perf_counter()
 
     try:
 
@@ -255,47 +421,88 @@ def stream_message(
             detail="Unable to load conversation history."
         )
 
-    # Release database transaction before streaming
+    # Release database transaction
 
     db.rollback()
+
+    log_performance(
+        "History loading",
+        history_started
+    )
 
     # ======================================
     # STREAM GENERATOR
     # ======================================
 
-    def event_stream():
+    # NX ASYNC STREAMING ENABLED
+    async def event_stream():
 
         chunks = []
 
         stream = None
 
+        generation_started = time.perf_counter()
+
         try:
 
-            # Start Gemini streaming
+            route_preview = router_node({
+                "message": message,
+                "web_tools": True,
+            })
 
-            stream = generate_stream_response(
-                message=message,
-                history=history
+            if route_preview.get("intent") == "tool":
+                agent_result = await anyio.to_thread.run_sync(
+                    lambda: nexora_agent.invoke({
+                        "user_id": user_id,
+                        "conversation_id": conversation_id,
+                        "message": message,
+                        "history": [
+                            item.model_dump() if hasattr(item, "model_dump") else item
+                            for item in history
+                        ],
+                        "web_tools": True,
+                    })
+                )
+
+                agent_answer = agent_result.get(
+                    "final_response", "No response generated."
+                )
+
+                for index in range(0, len(agent_answer), 40):
+                    chunk = agent_answer[index:index + 40]
+                    chunks.append(chunk)
+                    yield json.dumps({
+                        "type": "chunk",
+                        "content": chunk
+                    }, ensure_ascii=False) + "\n"
+
+            else:
+                stream = generate_async_stream_response(
+                    message=message,
+                    history=history
+                )
+
+                async for chunk in stream:
+                    if not chunk:
+                        continue
+
+                    if not chunks:
+                        log_performance(
+                            "Gemini first chunk",
+                            generation_started
+                        )
+
+                    chunks.append(chunk)
+
+                    yield json.dumps({
+                        "type": "chunk",
+                        "content": chunk
+                    }, ensure_ascii=False) + "\n"
+
+            log_performance(
+                "Gemini stream duration",
+                generation_started
             )
-
-            # Receive each Gemini text chunk
-
-            for chunk in stream:
-
-                if not chunk:
-                    continue
-
-                chunks.append(chunk)
-
-                yield json.dumps({
-
-                    "type": "chunk",
-
-                    "content": chunk
-
-                }, ensure_ascii=False) + "\n"
-
-            # Combine all chunks
 
             full_response = "".join(chunks)
 
@@ -307,15 +514,41 @@ def stream_message(
 
             # Save completed conversation
 
-            active_id = save_conversation(
-                service=service,
-                conversation_id=conversation_id,
-                user_id=user_id,
-                message=message,
-                answer=full_response
+            database_started = time.perf_counter()
+
+            def persist_response():
+
+                with SessionLocal() as save_db:
+
+                    save_service = ConversationService(
+                        save_db
+                    )
+
+                    return save_conversation(
+                        service=save_service,
+                        conversation_id=conversation_id,
+                        user_id=user_id,
+                        message=message,
+                        answer=full_response
+                    )
+
+            await anyio.lowlevel.checkpoint()
+
+            active_id = await anyio.to_thread.run_sync(
+                persist_response
             )
 
-            # Send completion event
+            log_performance(
+                "Database save",
+                database_started
+            )
+
+            log_performance(
+                "Stream total",
+                generation_started
+            )
+
+            # Send completed event
 
             yield json.dumps({
 
@@ -325,11 +558,15 @@ def stream_message(
 
             }) + "\n"
 
-        # Gemini API error
+        except (asyncio.CancelledError, GeneratorExit):
+
+            performance_logger.info(
+                "[NX CANCEL] Streaming interrupted"
+            )
+
+            raise
 
         except errors.APIError:
-
-            db.rollback()
 
             logger.exception(
                 "Gemini streaming API failed"
@@ -345,11 +582,7 @@ def stream_message(
 
             }) + "\n"
 
-        # Conversation error
-
         except HTTPException:
-
-            db.rollback()
 
             yield json.dumps({
 
@@ -361,11 +594,7 @@ def stream_message(
 
             }) + "\n"
 
-        # Unexpected streaming error
-
         except Exception:
-
-            db.rollback()
 
             logger.exception(
                 "Streaming chat failed"
@@ -385,18 +614,23 @@ def stream_message(
 
             if stream is not None:
 
-                close_stream = getattr(
-                    stream, "close", None
-                )
+                try:
 
-                if callable(close_stream):
-                    close_stream()
+                    with anyio.move_on_after(
+                        6, shield=True
+                    ):
 
-            db.rollback()
+                        await stream.aclose()
 
-    # ======================================
-    # RETURN LIVE STREAMING RESPONSE
-    # ======================================
+                except Exception:
+
+                    logger.exception(
+                        "[NX CANCEL] Stream cleanup failed"
+                    )
+
+            performance_logger.info(
+                "[NX CANCEL] Stream cleanup finished"
+            )
 
     return StreamingResponse(
 
@@ -406,10 +640,650 @@ def stream_message(
 
         headers={
 
-            "Cache-Control": "no-cache",
+            "Cache-Control": "no-store",
 
             "X-Accel-Buffering": "no"
 
         }
+
+    )
+
+
+# ==========================================
+# EXISTING JWT STREAMING ENDPOINT
+# ==========================================
+
+@router.post("/stream")
+def stream_message(
+    request: ChatRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    return build_streaming_response(
+
+        request=request,
+
+        user_id=current_user.id,
+
+        db=db
+
+    )
+
+
+# ==========================================
+# SECURE BROWSER STREAMING ENDPOINT
+# ==========================================
+
+@router.post("/stream/ticket")
+def stream_with_ticket(
+    request: ChatRequest,
+    credentials: HTTPAuthorizationCredentials | None = Depends(
+        ticket_bearer
+    ),
+    db: Session = Depends(get_db)
+):
+
+    validation_started = time.perf_counter()
+
+    # Check authorization header
+
+    if credentials is None:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Streaming ticket required."
+        )
+
+    # Verify temporary ticket
+
+    try:
+
+        payload = decode_streaming_ticket(
+            credentials.credentials
+        )
+
+    except jwt.ExpiredSignatureError:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Streaming ticket expired."
+        )
+
+    except jwt.InvalidTokenError:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid streaming ticket."
+        )
+
+    user_id = payload["uid"]
+
+    message = request.message.strip()
+
+    if not message:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Message cannot be empty."
+        )
+
+    # Check authorized message
+
+    if not verify_streaming_message(
+        message,
+        payload["message_hash"]
+    ):
+
+        raise HTTPException(
+            status_code=403,
+            detail="Streaming message does not match ticket."
+        )
+
+    # Check authorized conversation
+
+    if (
+        request.conversation_id
+        != payload["conversation_id"]
+    ):
+
+        raise HTTPException(
+            status_code=403,
+            detail="Conversation does not match ticket."
+        )
+
+    # Browser streaming uses database history only
+
+    if request.history:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Client history is not allowed."
+        )
+
+    # Verify user still exists
+
+    user = db.get(
+        User,
+        user_id
+    )
+
+    if user is None:
+
+        raise HTTPException(
+            status_code=401,
+            detail="User not found."
+        )
+
+    # Check blocked accounts
+
+    if not user.is_active:
+
+        raise HTTPException(
+            status_code=403,
+            detail="Account is inactive."
+        )
+
+    # NX OWNERSHIP OPTIMIZED
+    # Ownership is checked inside load_history()
+    # before Gemini streaming begins.
+
+    # Prevent ticket reuse
+
+    consume_streaming_ticket(
+
+        ticket_id=payload["jti"],
+
+        expires_at=payload["exp"]
+
+    )
+
+    log_performance(
+        "Ticket validation",
+        validation_started
+    )
+
+    # Begin Gemini streaming
+
+    return build_streaming_response(
+
+        request=request,
+
+        user_id=user_id,
+
+        db=db
+
+    )
+
+
+# ==========================================
+# REGENERATE AI RESPONSE
+# ==========================================
+
+@router.post(
+    "/regenerate",
+    response_model=RegenerateResponse
+)
+def regenerate_message(
+    request: RegenerateRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    service = ConversationService(db)
+
+    user_id = current_user.id
+
+    try:
+
+        # Retrieve original question and context
+
+        context = service.prepare_regeneration(
+            conversation_id=request.conversation_id,
+            user_id=user_id,
+            message_id=request.message_id
+        )
+
+        # Release database transaction
+        # before calling Gemini
+
+        db.rollback()
+
+        # Generate new AI response
+
+        answer = generate_response(
+            message=context["message"],
+            history=context["history"]
+        )
+
+        if (
+            not answer.strip()
+            or answer == "No response generated."
+        ):
+
+            raise HTTPException(
+                status_code=502,
+                detail="Unable to regenerate response."
+            )
+
+        # Safely replace existing AI response
+
+        result = service.save_regenerated_response(
+
+            conversation_id=request.conversation_id,
+
+            user_id=user_id,
+
+            message_id=request.message_id,
+
+            original_response=context["original_response"],
+
+            response=answer
+
+        )
+
+        return RegenerateResponse(**result)
+
+    except errors.APIError:
+
+        db.rollback()
+
+        logger.exception(
+            "Gemini regeneration failed"
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail="AI service is temporarily unavailable."
+        )
+
+    except HTTPException:
+
+        db.rollback()
+        raise
+
+    except Exception:
+
+        db.rollback()
+
+        logger.exception(
+            "Response regeneration failed"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to regenerate response."
+        )
+
+
+# ==========================================
+# REGENERATE LIVE STREAMING
+# ==========================================
+
+@router.post("/regenerate/stream")
+def regenerate_stream(
+    request: RegenerateRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    service = ConversationService(db)
+
+    user_id = current_user.id
+
+    conversation_id = request.conversation_id
+
+    message_id = request.message_id
+
+    try:
+
+        context = service.prepare_regeneration(
+            conversation_id=conversation_id,
+            user_id=user_id,
+            message_id=message_id
+        )
+
+    finally:
+
+        db.rollback()
+
+    async def event_stream():
+
+        chunks = []
+
+        stream = None
+
+        started_at = time.perf_counter()
+
+        try:
+
+            stream = generate_async_stream_response(
+                message=context["message"],
+                history=context["history"]
+            )
+
+            async for chunk in stream:
+
+                if not chunk:
+                    continue
+
+                if not chunks:
+
+                    log_performance(
+                        "Regenerate first chunk",
+                        started_at
+                    )
+
+                chunks.append(chunk)
+
+                yield json.dumps({
+
+                    "type": "chunk",
+
+                    "content": chunk
+
+                }, ensure_ascii=False) + "\n"
+
+            full_response = "".join(chunks)
+
+            if not full_response.strip():
+
+                raise ValueError(
+                    "Empty regenerated response."
+                )
+
+            # Save only after successful generation
+
+            def persist_response():
+
+                with SessionLocal() as save_db:
+
+                    save_service = ConversationService(
+                        save_db
+                    )
+
+                    return (
+                        save_service.save_regenerated_response(
+                            conversation_id=conversation_id,
+                            user_id=user_id,
+                            message_id=message_id,
+                            original_response=context[
+                                "original_response"
+                            ],
+                            response=full_response
+                        )
+                    )
+
+            await anyio.lowlevel.checkpoint()
+
+            result = await anyio.to_thread.run_sync(
+                persist_response
+            )
+
+            log_performance(
+                "Regenerate total",
+                started_at
+            )
+
+            yield json.dumps({
+
+                "type": "done",
+
+                "conversation_id": result[
+                    "conversation_id"
+                ],
+
+                "message_id": result[
+                    "message_id"
+                ]
+
+            }) + "\n"
+
+        except (
+            asyncio.CancelledError,
+            GeneratorExit
+        ):
+
+            performance_logger.info(
+                "[NX REGENERATE] Streaming cancelled"
+            )
+
+            raise
+
+        except errors.APIError:
+
+            logger.exception(
+                "Gemini regeneration failed"
+            )
+
+            yield json.dumps({
+
+                "type": "error",
+
+                "message": (
+                    "AI service is temporarily unavailable."
+                )
+
+            }) + "\n"
+
+        except HTTPException as exc:
+
+            yield json.dumps({
+
+                "type": "error",
+
+                "message": exc.detail
+
+            }) + "\n"
+
+        except Exception:
+
+            logger.exception(
+                "Regenerate streaming failed"
+            )
+
+            yield json.dumps({
+
+                "type": "error",
+
+                "message": (
+                    "Unable to regenerate response."
+                )
+
+            }) + "\n"
+
+        finally:
+
+            if stream is not None:
+
+                try:
+
+                    with anyio.move_on_after(
+                        6, shield=True
+                    ):
+
+                        await stream.aclose()
+
+                except Exception:
+
+                    logger.exception(
+                        "Regenerate cleanup failed"
+                    )
+
+    return StreamingResponse(
+
+        event_stream(),
+
+        media_type="application/x-ndjson",
+
+        headers={
+
+            "Cache-Control": "no-store",
+
+            "X-Accel-Buffering": "no"
+
+        }
+
+    )
+
+
+# ==========================================
+# ISSUE REGENERATE STREAMING TICKET
+# ==========================================
+
+@router.post("/regenerate/ticket")
+def issue_regenerate_ticket(
+    request: RegenerateRequest,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    service = ConversationService(db)
+
+    user_id = current_user.id
+
+    try:
+
+        target = service.repository.get_regenerate_target(
+
+            conversation_id=request.conversation_id,
+
+            user_id=user_id,
+
+            message_id=request.message_id
+
+        )
+
+        if target is None:
+
+            raise HTTPException(
+                status_code=404,
+                detail="Regenerate target not found."
+            )
+
+        ticket = create_regenerate_ticket(
+
+            user_id=user_id,
+
+            conversation_id=request.conversation_id,
+
+            message_id=request.message_id
+
+        )
+
+        return {
+
+            "ticket": ticket,
+
+            "token_type": "bearer",
+
+            "expires_in": 60
+
+        }
+
+    finally:
+
+        db.rollback()
+
+
+# ==========================================
+# REGENERATE USING STREAMING TICKET
+# ==========================================
+
+@router.post("/regenerate/stream/ticket")
+def regenerate_with_ticket(
+
+    request: RegenerateRequest,
+
+    credentials: HTTPAuthorizationCredentials | None = (
+        Depends(ticket_bearer)
+    ),
+
+    db: Session = Depends(get_db)
+
+):
+
+    if credentials is None:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Regenerate ticket required."
+        )
+
+    try:
+
+        payload = decode_regenerate_ticket(
+            credentials.credentials
+        )
+
+    except jwt.ExpiredSignatureError:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Regenerate ticket expired."
+        )
+
+    except jwt.InvalidTokenError:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid regenerate ticket."
+        )
+
+    if (
+        request.conversation_id
+        != payload["conversation_id"]
+    ):
+
+        raise HTTPException(
+            status_code=403,
+            detail="Conversation does not match ticket."
+        )
+
+    if request.message_id != payload["message_id"]:
+
+        raise HTTPException(
+            status_code=403,
+            detail="Message does not match ticket."
+        )
+
+    user = db.get(
+        User,
+        payload["uid"]
+    )
+
+    if user is None:
+
+        raise HTTPException(
+            status_code=401,
+            detail="User not found."
+        )
+
+    if not user.is_active:
+
+        raise HTTPException(
+            status_code=403,
+            detail="Account is inactive."
+        )
+
+    consume_streaming_ticket(
+
+        ticket_id=payload["jti"],
+
+        expires_at=payload["exp"]
+
+    )
+
+    performance_logger.info(
+        "[NX REGENERATE] Ticket validated"
+    )
+
+    return regenerate_stream(
+
+        request=request,
+
+        current_user=user,
+
+        db=db
 
     )

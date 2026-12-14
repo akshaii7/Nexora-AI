@@ -1,7 +1,7 @@
-
 from datetime import datetime
+from typing import Optional
 
-from sqlalchemy import String, Boolean, DateTime, func
+from sqlalchemy import String, Text, Boolean, DateTime, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -24,6 +24,16 @@ class User(Base):
         unique=True,
         index=True,
         nullable=False
+    )
+
+    phone: Mapped[Optional[str]] = mapped_column(
+        String(30),
+        nullable=True
+    )
+
+    avatar_url: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True
     )
 
     password_hash: Mapped[str] = mapped_column(

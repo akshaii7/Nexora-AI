@@ -400,12 +400,16 @@ def show_admin_dashboard():
 
 }
 
+[data-testid="stAppViewBlockContainer"],
 [data-testid="stMainBlockContainer"],
+[data-testid="stVerticalBlock"],
 .main .block-container {
-
     max-width: 100% !important;
-    padding: 1.4rem 1rem 1rem !important;
-
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-top: 0 !important;
 }
 
 iframe[title*="nexora_admin_ui"] {
@@ -414,6 +418,91 @@ iframe[title*="nexora_admin_ui"] {
 
 }
 
+
+iframe[title*="nexora_admin_ui"] {
+    border: 0 !important;
+    margin-top: 0 !important;
+    display: block !important;
+}
+[data-testid="stIFrame"] {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+header[data-testid="stHeader"],
+div[data-testid="stToolbar"],
+div[data-testid="stDecoration"],
+div[data-testid="stStatusWidget"],
+#MainMenu {
+    display: none !important;
+    height: 0 !important;
+    visibility: hidden !important;
+}
+.stApp,
+[data-testid="stAppViewContainer"],
+section.main,
+section.main > div.block-container,
+.block-container {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-top: 0 !important;
+    max-width: 100% !important;
+    background-color: #070709 !important;
+}
+div[data-testid="stIFrame"],
+div[data-testid="stIFrame"] > iframe,
+iframe[title*="nexora_admin_ui"] {
+    width: 100% !important;
+    min-height: 100vh !important;
+    height: 100vh !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border: none !important;
+    display: block !important;
+    background-color: #070709 !important;
+}
+/* NEXORA_ADMIN_TOP_GAP_LOCK_V2 */
+header[data-testid="stHeader"],
+div[data-testid="stToolbar"],
+div[data-testid="stDecoration"],
+div[data-testid="stStatusWidget"],
+[data-testid="stAppHeader"],
+#MainMenu {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    visibility: hidden !important;
+}
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stAppViewContainer"] > section,
+section.main,
+section.main > div,
+section.main > div.block-container,
+.block-container,
+[data-testid="stVerticalBlock"],
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stElementContainer"] {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+    gap: 0 !important;
+    max-width: 100% !important;
+}
+div[data-testid="stIFrame"],
+div[data-testid="stIFrame"] > iframe,
+iframe[title*="nexora_admin_ui"],
+iframe {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    top: 0 !important;
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    border: none !important;
+}
 </style>
         """,
         unsafe_allow_html=True

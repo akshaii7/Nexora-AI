@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -23,6 +24,23 @@ class Settings(BaseSettings):
     LLM_PROVIDER: str = "gemini"
     GEMINI_API_KEY: str
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+
+    # Web Search Configuration
+    TAVILY_API_KEY: str
+
+    # Movie API Configuration
+    TMDB_API_TOKEN: str
+
+    # Flight API Configuration (Duffel Test Mode)
+    DUFFEL_ACCESS_TOKEN: str
+
+
+    # Google Workspace OAuth 2.0 (Phase 7)
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/integrations/google/callback"
+    FRONTEND_URL: str = "http://localhost:8501"
+    OAUTH_ENCRYPTION_KEY: str = ""
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",

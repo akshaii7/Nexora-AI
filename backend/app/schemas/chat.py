@@ -1,3 +1,4 @@
+
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -36,3 +37,27 @@ class ChatResponse(BaseModel):
     response: str
 
     conversation_id: int | None = None
+
+
+# ==========================================
+# REGENERATE RESPONSE
+# ==========================================
+
+class RegenerateRequest(BaseModel):
+
+    conversation_id: int = Field(
+        gt=0
+    )
+
+    message_id: int = Field(
+        gt=0
+    )
+
+
+class RegenerateResponse(BaseModel):
+
+    conversation_id: int
+
+    message_id: int
+
+    response: str
