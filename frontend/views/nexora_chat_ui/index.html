@@ -1819,15 +1819,24 @@
     let activeAudioBtn = null;
     let activeAudioUrl = null;
 
+    function getApiBaseUrl() {
+      const args = window.__NX_LATEST_PROPS__ || latestRenderArgs || {};
+      if (typeof args.api_base_url === "string" && args.api_base_url.trim()) {
+        return args.api_base_url.trim().replace(/\/+$/, "");
+      }
+      if (typeof args.stream_url === "string" && args.stream_url.includes("/chat/stream/ticket")) {
+        return args.stream_url.replace("/chat/stream/ticket", "").replace(/\/+$/, "");
+      }
+      return "http://127.0.0.1:8000/api";
+    }
+    window.getApiBaseUrl = getApiBaseUrl;
+
     function getTtsUrl() {
       const args = window.__NX_LATEST_PROPS__ || latestRenderArgs || {};
       if (typeof args.tts_url === "string" && args.tts_url.trim()) {
         return args.tts_url.trim();
       }
-      if (typeof args.stream_url === "string" && args.stream_url.includes("/chat/stream/ticket")) {
-        return args.stream_url.replace("/chat/stream/ticket", "/voice/tts");
-      }
-      return "http://127.0.0.1:8000/api/voice/tts";
+      return `${getApiBaseUrl()}/voice/tts`;
     }
 
     let unlockedAudioEl = null;
@@ -2148,7 +2157,7 @@
           showToast("Uploading photo...");
           const formData = new FormData();
           formData.append("file", file);
-          const res = await fetch("http://127.0.0.1:8000/api/auth/profile/avatar", {
+          const res = await fetch(`${getApiBaseUrl()}/auth/profile/avatar`, {
             method: "POST",
             headers: { "Authorization": `Bearer ${token}` },
             body: formData
@@ -3383,7 +3392,7 @@
     if (typeof getTtsUrl === "function") {
       return getTtsUrl().replace(/\/voice\/tts$/, "/voice/stt");
     }
-    return "http://127.0.0.1:8000/api/voice/stt";
+    return `${getApiBaseUrl()}/voice/stt`;
   }
 
   function stopVadAndRecorder() {
@@ -3717,7 +3726,7 @@
       }
       const headers = { "Authorization": `Bearer ${ragToken}` };
 
-      const response = await fetch("http://127.0.0.1:8000/api/rag/upload", {
+      const response = await fetch(`${getApiBaseUrl()}/rag/upload`, {
         method: "POST",
         headers,
         body: formData,
@@ -3740,7 +3749,7 @@
         chip.title = "Click to remove uploaded document";
         chip.onclick = async () => {
           try {
-            const delUrl = `http://127.0.0.1:8000/api/rag/clear?conversation_id=${encodeURIComponent(String(uploadedConvId))}&filename=${encodeURIComponent(payload.filename)}`;
+            const delUrl = `${getApiBaseUrl()}/rag/clear?conversation_id=${encodeURIComponent(String(uploadedConvId))}&filename=${encodeURIComponent(payload.filename)}`;
             const delRes = await fetch(delUrl, { method: "DELETE", headers });
             if (delRes.ok) {
               chip.textContent = "";

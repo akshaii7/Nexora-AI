@@ -1,8 +1,10 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
 from app.api.routes.voice import router as voice_router
+from app.core.config import settings
 
 # Register voice routes under /api/voice via api_router
 api_router.include_router(voice_router)
@@ -19,10 +21,21 @@ app = FastAPI(
 # CORS CONFIGURATION
 # ==========================================
 
-allowed_origins = [
+_base_origins = [
     "http://localhost:8501",
-    "http://127.0.0.1:8501"
+    "http://127.0.0.1:8501",
+    "https://nexora-ai-am5y.onrender.com",
 ]
+if settings.FRONTEND_URL:
+    _base_origins.append(settings.FRONTEND_URL.strip().rstrip("/"))
+
+_env_cors = os.getenv("CORS_ORIGINS") or settings.CORS_ORIGINS or ""
+for _origin in _env_cors.split(","):
+    _cleaned = _origin.strip().rstrip("/")
+    if _cleaned:
+        _base_origins.append(_cleaned)
+
+allowed_origins = list(dict.fromkeys(_base_origins))
 
 
 app.add_middleware(
