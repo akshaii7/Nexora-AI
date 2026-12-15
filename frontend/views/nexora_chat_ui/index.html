@@ -2130,13 +2130,51 @@
       document.getElementById("settings-modal-backdrop").classList.remove("open");
     }
 
-    function handleAvatarUpload(event) {
+    async function handleAvatarUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        showToast("Please choose an image smaller than 2MB.");
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("Please choose an image smaller than 5MB.");
         return;
       }
+
+      const token =
+        (typeof latestRenderArgs !== "undefined" && latestRenderArgs && latestRenderArgs.rag_access_token) ||
+        (window.__NX_LATEST_PROPS__ && window.__NX_LATEST_PROPS__.rag_access_token) ||
+        "";
+
+      if (token) {
+        try {
+          showToast("Uploading photo...");
+          const formData = new FormData();
+          formData.append("file", file);
+          const res = await fetch("http://127.0.0.1:8000/api/auth/profile/avatar", {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${token}` },
+            body: formData
+          });
+          if (res.ok) {
+            const updatedUser = await res.json();
+            if (updatedUser && updatedUser.avatar_url) {
+              DRAFT_AVATAR_URL = updatedUser.avatar_url;
+              USER_STATE.avatarUrl = updatedUser.avatar_url;
+              setAvatarContent(
+                document.getElementById("settings-avatar-preview"),
+                DRAFT_AVATAR_URL,
+                USER_STATE.initials
+              );
+              setAvatarContent(
+                document.getElementById("dock-avatar"),
+                DRAFT_AVATAR_URL,
+                USER_STATE.initials
+              );
+              showToast("Profile photo uploaded.");
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
