@@ -1,6 +1,8 @@
+import os
 import requests
 
-BASE_URL = "http://127.0.0.1:8000/api"
+_raw_url = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
+BASE_URL = _raw_url if _raw_url.endswith("/api") else f"{_raw_url}/api"
 
 
 def check_backend():
