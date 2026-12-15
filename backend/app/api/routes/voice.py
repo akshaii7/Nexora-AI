@@ -267,7 +267,7 @@ async def text_to_speech(payload: TTSRequest):
                 )
             import time as _time
             tts_client = get_gemini_beta_client()
-            candidate_models = [tts_model, "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]
+            candidate_models = [tts_model, "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
             seen_models = set()
             now_ts = _time.monotonic()
             for cand_model in candidate_models:
@@ -352,4 +352,25 @@ async def text_to_speech(payload: TTSRequest):
         except Exception as exc:
             raise HTTPException(status_code=502, detail=f"Fallback TTS failed: {exc}") from exc
 
-    raise HTTPException(status_code=502, detail="No supported TTS model or local synthesizer available.")
+    # 3. Cross-platform Linux/Render fallback via gTTS (supports English & Malayalam)
+    try:
+        import io as _io
+        from gtts import gTTS
+        is_ml = bool(_re.search(r"[\u0D00-\u0D7F]", spoken_text))
+        lang_code = "ml" if is_ml else "en"
+        mp3_buf = _io.BytesIO()
+        gTTS(text=spoken_text, lang=lang_code, timeout=10).write_to_fp(mp3_buf)
+        mp3_bytes = mp3_buf.getvalue()
+        if len(mp3_bytes) > 0:
+            return Response(
+                content=mp3_bytes,
+                media_type="audio/mpeg",
+                headers={"X-Voice-Name": f"gTTS-{lang_code}", "X-TTS-Model": "gtts-mp3"},
+            )
+    except Exception:
+        pass
+
+    raise HTTPException(
+        status_code=502,
+        detail="Text-to-speech service is temporarily unavailable. Please try again shortly.",
+    )
