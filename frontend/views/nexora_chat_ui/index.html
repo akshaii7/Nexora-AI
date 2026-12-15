@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NEXORA AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1320,6 +1320,210 @@
         display: none !important;
       }
     }
+    @media (max-width: 768px) {
+      html, body {
+        height: 100vh;
+        height: 100dvh;
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+      .topbar {
+        padding: 0 12px;
+        height: 56px;
+      }
+      .workspace {
+        height: calc(100vh - 104px) !important;
+        height: calc(100dvh - 104px) !important;
+        max-height: calc(100dvh - 104px) !important;
+        padding: 58px 12px 16px !important; box-sizing: border-box !important;
+      }
+      .chat-stream {
+        padding: 8px 4px 16px;
+      }
+      .msg-row, .msg-row.user, .msg-row.ai {
+        max-width: 92%;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+      }
+      .msg-actions, .conv-more-btn {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+      .chat-box-wrapper { position: relative !important; width: 100% !important; border-radius: 28px; margin-bottom: 8px; flex-shrink: 0; }
+      .chat-box { border-radius: 26.5px; padding: 6px 8px; flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }
+      #rag-file-chip-bar { width: 100%; order: -1; padding: 4px 8px 0; margin-bottom: 2px !important; }
+      .chat-input { flex: 1; min-width: 0; order: 2; font-size: 16px !important; line-height: 1.35; min-height: 24px; max-height: 96px; padding: 6px 4px; }
+      .chat-toolbar { display: contents; }
+      .toolbar-left { order: 1; gap: 4px; }
+      .toolbar-right { order: 3; gap: 6px; }
+      .mode-dropdown-container { display: none !important; } #normal-toggle-btn { position: fixed !important; top: 12px !important; right: 12px !important; height: 32px !important; min-height: 32px !important; padding: 0 12px !important; font-size: 12px !important; z-index: 30 !important; }
+      #voice-open-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; padding: 0; justify-content: center; border-radius: 50%; }
+      #voice-open-btn span { display: none; }
+      .icon-circle-btn, .send-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+      .mobile-plus-popup { position: absolute; bottom: calc(100% + 10px); left: 6px; width: 230px; background: #121522; border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 6px; box-shadow: 0 18px 45px rgba(0,0,0,0.88); display: none; flex-direction: column; gap: 3px; z-index: 90; }
+      .mobile-plus-popup.open { display: flex !important; }
+      .mobile-popup-item { width: 100%; background: transparent; border: none; color: #e2e8f0; font-family: inherit; font-size: 13.5px; padding: 10px 12px; border-radius: 11px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
+      .mobile-popup-item.active { background: rgba(124,93,250,0.18); color: #fff; }
+      .mobile-popup-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 4px 6px; }
+      .voice-overlay {
+        height: 100vh;
+        height: 100dvh;
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+      .voice-controls {
+        gap: 10px;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      #nx-plugins-view {
+        padding: 16px 12px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      #nx-pl-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    @media (min-width: 769px) and (max-width: 1023px) {
+      .workspace {
+        padding: 72px 18px 36px;
+      }
+      .chat-box-wrapper {
+        max-width: 94%;
+      }
+    }
+    .mobile-plus-popup { display: none !important; }
+/* NX_MOBILE_3VIEWS_START */
+    .mobile-plus-popup { display: none !important; }
+    @media (max-width: 768px) {
+      /* 1. Chat View & Elevated Compact Pill Bar */
+      .workspace {
+        height: calc(100vh - 106px) !important;
+        height: calc(100dvh - 106px) !important;
+        max-height: calc(100dvh - 106px) !important;
+        padding: 56px 12px 18px !important;
+        box-sizing: border-box !important;
+      }
+      .chat-box-wrapper {
+        position: relative !important;
+        width: 100% !important;
+        border-radius: 28px !important;
+        margin-bottom: 4px !important;
+        flex-shrink: 0 !important;
+      }
+      .chat-box {
+        border-radius: 26.5px !important;
+        padding: 6px 8px !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 6px !important;
+        flex-wrap: wrap !important;
+      }
+      #rag-file-chip-bar {
+        width: 100% !important;
+        order: -1 !important;
+        padding: 4px 8px 0 !important;
+        margin-bottom: 2px !important;
+      }
+      .chat-input {
+        flex: 1 !important;
+        min-width: 0 !important;
+        order: 2 !important;
+        font-size: 16px !important;
+        line-height: 1.35 !important;
+        min-height: 24px !important;
+        max-height: 96px !important;
+        padding: 6px 4px !important;
+      }
+      .chat-toolbar { display: contents !important; }
+      .toolbar-left { order: 1 !important; gap: 4px !important; }
+      .toolbar-right { order: 3 !important; gap: 6px !important; }
+      .mode-dropdown-container { display: none !important; }
+      #normal-toggle-btn {
+        position: fixed !important;
+        top: 12px !important;
+        right: 12px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 12px !important;
+        font-size: 12px !important;
+        z-index: 30 !important;
+      }
+      #voice-open-btn {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        min-height: 36px !important;
+        padding: 0 !important;
+        justify-content: center !important;
+        border-radius: 50% !important;
+      }
+      #voice-open-btn span { display: none !important; }
+      .icon-circle-btn, .send-btn {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        min-height: 36px !important;
+      }
+      .mobile-plus-popup {
+        position: absolute !important;
+        bottom: calc(100% + 10px) !important;
+        left: 6px !important;
+        width: 230px !important;
+        background: #121522 !important;
+        border: 1px solid rgba(255,255,255,0.14) !important;
+        border-radius: 18px !important;
+        padding: 6px !important;
+        box-shadow: 0 18px 45px rgba(0,0,0,0.88) !important;
+        flex-direction: column !important;
+        gap: 3px !important;
+        z-index: 90 !important;
+      }
+      .mobile-plus-popup.open { display: flex !important; }
+      .mobile-popup-item {
+        width: 100% !important;
+        background: transparent !important;
+        border: none !important;
+        color: #e2e8f0 !important;
+        font-family: inherit !important;
+        font-size: 13.5px !important;
+        padding: 10px 12px !important;
+        border-radius: 11px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        cursor: pointer !important;
+        text-align: left !important;
+      }
+      .mobile-popup-item.active {
+        background: rgba(124,93,250,0.18) !important;
+        color: #ffffff !important;
+      }
+      .mobile-popup-divider {
+        height: 1px !important;
+        background: rgba(255,255,255,0.08) !important;
+        margin: 4px 6px !important;
+      }
+
+      /* 2. Sidebar Drawer & Profile Dock Above Safari Bar */
+      .sidebar-drawer {
+        height: calc(100vh - 104px) !important;
+        height: calc(100dvh - 104px) !important;
+        max-height: calc(100dvh - 104px) !important;
+        bottom: auto !important;
+      }
+
+      /* 3. Voice Mode Overlay Above Safari Bar */
+      .voice-overlay {
+        height: calc(100vh - 104px) !important;
+        height: calc(100dvh - 104px) !important;
+        max-height: calc(100dvh - 104px) !important;
+        bottom: auto !important;
+        padding: 14px 16px 16px !important;
+      }
+      #particle-sphere-canvas {
+        width: 215px !important;
+        height: 215px !important;
+      }
+    }
+    /* NX_MOBILE_3VIEWS_END */
   </style>
 </head>
 <body>
@@ -1339,7 +1543,7 @@
     </div>
 
     <div class="topbar-right">
-      <span class="version-tag">V.01</span>
+      <span class="version-tag" aria-hidden="true"></span>
     </div>
   </header>
 
@@ -1430,7 +1634,7 @@
             <span class="profile-tier-sub" id="dock-sub">Free</span>
           </div>
         </div>
-        <span class="profile-plan-badge" id="dock-badge">V.01</span>
+        <span class="profile-plan-badge" id="dock-badge"></span>
       </button>
     </div>
   </aside>
@@ -1486,12 +1690,25 @@
     <div class="chat-stream" id="chat-stream"></div>
 
     <div class="chat-box-wrapper" id="chat-box-wrapper">
+      <div class="mobile-plus-popup" id="mobile-plus-popup">
+        <button type="button" class="mobile-popup-item" onclick="closeMobilePlusMenu(); document.getElementById('rag-file-input').click();"><span>+ Upload PDF / File</span></button>
+        <div class="mobile-popup-divider"></div>
+        <button type="button" class="mobile-popup-item" id="mob-web-toggle" onclick="toggleNormalPill(); syncMobileMenuState();"><span>Web Tools</span><span id="mob-web-status" style="font-size:11.5px;color:#8a8f9e;">Off</span></button>
+        <div class="mobile-popup-divider"></div>
+        <button type="button" class="mobile-popup-item mob-mode-item active" data-mode="DeepThink" onclick="selectChatModeFromMobile('DeepThink')"><span>DeepThink</span><span class="mob-check">✓</span></button>
+        <button type="button" class="mobile-popup-item mob-mode-item" data-mode="Quick Answer" onclick="selectChatModeFromMobile('Quick Answer')"><span>Quick Answer</span><span class="mob-check"></span></button>
+        <button type="button" class="mobile-popup-item mob-mode-item" data-mode="Balanced" onclick="selectChatModeFromMobile('Balanced')"><span>Balanced</span><span class="mob-check"></span></button>
+      </div>
       <div class="chat-box">
-        <textarea id="chat-input" class="chat-input" rows="1" placeholder="Ask anything..."></textarea>
+        <input type="file" id="rag-file-input" accept=".pdf,.txt,.csv,.md" style="display:none;" />
+      <div id="rag-file-chip-bar" style="display:none; margin-bottom:4px;">
+        <span id="rag-file-chip" style="display:inline-block; padding:4px 10px; border-radius:12px; background:#1e2433; color:#e6edf3; font-size:12px;"></span>
+      </div>
+      <textarea id="chat-input" class="chat-input" rows="1" placeholder="Ask anything..."></textarea>
 
         <div class="chat-toolbar">
           <div class="toolbar-left">
-            <button class="icon-circle-btn" title="Attach context or tool" onclick="showToast('Tool attachment menu ready')">
+            <button class="icon-circle-btn" id="rag-plus-btn" title="Upload PDF or document for RAG" onclick="handlePlusButtonClick(event)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1563,7 +1780,7 @@
     </div>
   </main>
 
-  <div class="footer-label">NEXORA AI · V.01</div>
+  <div class="footer-label"></div>
 
   <section class="voice-overlay" id="voice-overlay" aria-hidden="true">
     <div class="voice-topbar">
@@ -1593,7 +1810,7 @@
   </section>
 
   <script>
-    let USER_STATE = {"loggedIn": false, "name": "Guest User", "email": "", "phone": "", "avatarUrl": "", "initials": "GU", "plan": "V.01", "accounts": []};
+    let USER_STATE = {"loggedIn": false, "name": "Guest User", "email": "", "phone": "", "avatarUrl": "", "initials": "GU", "plan": "", "accounts": []};
     let SHOW_ALL_RECENTS = false;
     let DRAFT_AVATAR_URL = "";
     const SECTION_COLLAPSED = { pinned: false, recents: false, projects: false };
@@ -1613,9 +1830,46 @@
       return "http://127.0.0.1:8000/api/voice/tts";
     }
 
+    let unlockedAudioEl = null;
+    let activeTtsController = null;
+    let voiceTtsQueue = [];
+    let voiceTtsPlaying = false;
+    let voiceTtsStreamEnded = false;
+    let voiceTtsSessionId = 0;
+
+    window.unlockSafariAudio = function() {
+      try {
+        if (!unlockedAudioEl) unlockedAudioEl = new Audio();
+        unlockedAudioEl.muted = true;
+        unlockedAudioEl.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        const p = unlockedAudioEl.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            try { unlockedAudioEl.pause(); unlockedAudioEl.currentTime = 0; unlockedAudioEl.muted = false; } catch (_) {}
+          }).catch(() => {
+            try { unlockedAudioEl.muted = false; } catch (_) {}
+          });
+        } else {
+          unlockedAudioEl.muted = false;
+        }
+      } catch (_) {}
+    };
+
     function stopCurrentAudio() {
+      voiceTtsQueue = [];
+      voiceTtsPlaying = false;
+      voiceTtsStreamEnded = false;
+      if (activeTtsController) {
+        try { activeTtsController.abort(); } catch (_) {}
+        activeTtsController = null;
+      }
       if (activeAudio) {
-        try { activeAudio.pause(); } catch (_) {}
+        try {
+          activeAudio.onended = null;
+          activeAudio.onerror = null;
+          activeAudio.pause();
+          activeAudio.removeAttribute("src");
+        } catch (_) {}
         activeAudio = null;
       }
       if (activeAudioUrl) {
@@ -1630,10 +1884,11 @@
       }
     }
 
-    async function speakTextWithBackend(text, btnEl = null, onVoiceState = null) {
+    async function speakTextWithBackend(text, btnEl = null, onVoiceState = null, onPlaybackFinished = null) {
       const clean = String(text || "").trim();
       if (!clean) {
         showToast("Nothing to speak.");
+        if (typeof onPlaybackFinished === "function") onPlaybackFinished(false);
         return;
       }
 
@@ -1652,21 +1907,29 @@
         if (span) span.textContent = "Loading...";
       }
 
+      const controller = new AbortController();
+      activeTtsController = controller;
+
       try {
         const res = await fetch(getTtsUrl(), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean.slice(0, 4000) })
+          body: JSON.stringify({ text: clean.slice(0, 4000) }),
+          signal: controller.signal
         });
         if (!res.ok) {
           throw new Error("TTS HTTP " + res.status);
         }
         const blob = await res.blob();
+        if (activeTtsController !== controller) return;
         if (!blob || blob.size === 0) {
           throw new Error("Empty audio payload");
         }
+        activeTtsController = null;
         const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
+        const audio = (!btnEl && unlockedAudioEl) ? unlockedAudioEl : new Audio();
+        audio.muted = false;
+        audio.src = url;
         activeAudio = audio;
         activeAudioUrl = url;
         activeAudioBtn = btnEl || null;
@@ -1680,18 +1943,22 @@
         audio.onended = () => {
           stopCurrentAudio();
           if (typeof onVoiceState === "function") onVoiceState("done");
+          if (typeof onPlaybackFinished === "function") onPlaybackFinished(true);
         };
         audio.onerror = () => {
           stopCurrentAudio();
           showToast("Audio playback error.");
-          if (typeof onVoiceState === "function") onVoiceState("done");
+          if (typeof onVoiceState === "function") onVoiceState("error");
+          if (typeof onPlaybackFinished === "function") onPlaybackFinished(false);
         };
 
         await audio.play();
       } catch (err) {
+        if (err && err.name === "AbortError") return;
         stopCurrentAudio();
         showToast("Voice synthesis failed: " + (err.message || "error"));
-        if (typeof onVoiceState === "function") onVoiceState("done");
+        if (typeof onVoiceState === "function") onVoiceState("error");
+        if (typeof onPlaybackFinished === "function") onPlaybackFinished(false);
       }
     }
 
@@ -1711,7 +1978,20 @@
       pointerOffsetY += (normY * 26 - pointerOffsetY) * 0.08;
     }, { passive: true });
 
-    function drawTwistedRibbonWaves() {
+    let waveRafId = null, lastWaveDrawAt = 0;
+    function drawTwistedRibbonWaves(now = 0) {
+      waveRafId = null;
+      const vo = document.getElementById('voice-overlay');
+      if (document.hidden || (vo && vo.classList.contains('active'))) {
+        return;
+      }
+      const ws = document.getElementById('workspace');
+      const minInterval = (ws && ws.classList.contains('has-messages')) ? 66 : 16;
+      if (now && lastWaveDrawAt && (now - lastWaveDrawAt) < minInterval) {
+        waveRafId = requestAnimationFrame(drawTwistedRibbonWaves);
+        return;
+      }
+      lastWaveDrawAt = now || performance.now();
       const cw = Math.max(1, window.innerWidth), ch = Math.max(1, window.innerHeight);
       if (width !== cw || height !== ch) { width = waveCanvas.width = cw; height = waveCanvas.height = ch; }
       wCtx.clearRect(0, 0, width, height);
@@ -1746,9 +2026,18 @@
       }
       wavePhase += 0.014 + scrollBoost * 0.08;
       scrollBoost *= 0.9;
-      requestAnimationFrame(drawTwistedRibbonWaves);
+      waveRafId = requestAnimationFrame(drawTwistedRibbonWaves);
     }
-    drawTwistedRibbonWaves();
+    function startWaveAnimation() {
+      const vo = document.getElementById('voice-overlay');
+      if (!waveRafId && !document.hidden && !(vo && vo.classList.contains('active'))) {
+        waveRafId = requestAnimationFrame(drawTwistedRibbonWaves);
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) startWaveAnimation();
+    });
+    startWaveAnimation();
 
     const sidebarDrawer = document.getElementById("sidebar-drawer");
     const sidebarBackdrop = document.getElementById("sidebar-backdrop");
@@ -2058,6 +2347,7 @@
         logoutBtn.onclick = () => {
           menu.classList.remove("open");
           flyout.classList.remove("open");
+          try { localStorage.removeItem("nx_access_token"); } catch (_) {}
           emitChatEvent("auth_logout", {}, createEventId());
         };
         menu.appendChild(logoutBtn);
@@ -2079,7 +2369,16 @@
     }
 
     function sendToStreamlit(type, extra = {}) {
-      window.parent.postMessage({ isStreamlitMessage: true, type: type, ...extra }, "*");
+      try {
+        if (type !== "streamlit:componentReady" && !componentReady) {
+          return;
+        }
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ isStreamlitMessage: true, type: type, ...extra }, "*");
+        }
+      } catch (_) {
+        // Ignore stale iframe messages across Streamlit reruns
+      }
     }
     function createEventId() {
       return crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random();
@@ -2091,7 +2390,7 @@
       });
     }
 
-    let pendingRequest = null, componentReady = false, serverMessages = [], latestRenderArgs = {};
+    let pendingRequest = null, componentReady = false, serverMessages = [], lastRenderedMsgSig = "", latestRenderArgs = {};
     let streamController = null, requestTimer = null, streamText = "";
     const chatInput = document.getElementById('chat-input');
     const workspace = document.getElementById('workspace');
@@ -2118,6 +2417,28 @@
       });
     };
 
+    function handlePlusButtonClick(e) {
+      if (window.innerWidth <= 768) { e.stopPropagation(); syncMobileMenuState(); document.getElementById("mobile-plus-popup")?.classList.toggle("open"); }
+      else { document.getElementById("rag-file-input")?.click(); }
+    }
+    function closeMobilePlusMenu() { document.getElementById("mobile-plus-popup")?.classList.remove("open"); }
+    function syncMobileMenuState() {
+      const wb = document.getElementById("mob-web-toggle"), ws = document.getElementById("mob-web-status");
+      if (wb && ws) { wb.classList.toggle("active", normalSearchActive); ws.textContent = normalSearchActive ? "On" : "Off"; }
+      const cm = document.getElementById("selected-mode-text")?.textContent || "DeepThink";
+      document.querySelectorAll(".mob-mode-item").forEach(b => {
+        const s = b.dataset.mode === cm; b.classList.toggle("active", s);
+        const c = b.querySelector(".mob-check"); if (c) c.textContent = s ? "✓" : "";
+      });
+    }
+    function selectChatModeFromMobile(m) {
+      document.querySelector(`.mode-option[data-mode="${m}"]`)?.click();
+      syncMobileMenuState(); closeMobilePlusMenu();
+    }
+    document.addEventListener("click", (e) => {
+      const p = document.getElementById("mobile-plus-popup"), b = document.getElementById("rag-plus-btn");
+      if (p && b && !p.contains(e.target) && !b.contains(e.target)) p.classList.remove("open");
+    });
     let normalSearchActive = false;
     function toggleNormalPill() {
       normalSearchActive = !normalSearchActive;
@@ -2141,9 +2462,14 @@
       });
     });
 
+    let resizeRafId = null;
     chatInput.addEventListener('input', () => {
-      chatInput.style.height = 'auto';
-      chatInput.style.height = Math.min(chatInput.scrollHeight, 140) + 'px';
+      if (resizeRafId) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = null;
+        chatInput.style.height = 'auto';
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 140) + 'px';
+      });
     });
     chatInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
@@ -2271,7 +2597,9 @@
     }
 
     function renderMessages(messages) {
-      stopCurrentAudio();
+      if (!window.__NX_LIVE_VOICE_ACTIVE__) {
+        stopCurrentAudio();
+      }
       document.getElementById("nx-live-response")?.remove();
       chatStream.replaceChildren();
       workspace.classList.toggle("has-messages", messages.length > 0);
@@ -2325,17 +2653,72 @@
       }
     }
 
+    function resetVoiceTtsQueue(sessionId) {
+      voiceTtsQueue = [];
+      voiceTtsPlaying = false;
+      voiceTtsStreamEnded = false;
+      voiceTtsSessionId = sessionId;
+    }
+
+    function pumpVoiceTtsQueue(sessionId) {
+      if (sessionId !== (window.__NX_VOICE_SESSION_ID__ || 0) || !window.__NX_LIVE_VOICE_ACTIVE__) {
+        voiceTtsQueue = [];
+        voiceTtsPlaying = false;
+        return;
+      }
+      if (voiceTtsPlaying) return;
+      if (voiceTtsQueue.length === 0) {
+        if (voiceTtsStreamEnded && typeof window.__NX_VOICE_ON_REPLY_SPOKEN__ === "function") {
+          voiceTtsStreamEnded = false;
+          window.__NX_VOICE_ON_REPLY_SPOKEN__(true);
+        }
+        return;
+      }
+      const nextText = voiceTtsQueue.shift();
+      voiceTtsPlaying = true;
+      speakTextWithBackend(
+        nextText,
+        null,
+        (stName) => { if (typeof setVoiceState === "function") setVoiceState(stName, false); },
+        () => {
+          voiceTtsPlaying = false;
+          pumpVoiceTtsQueue(sessionId);
+        }
+      );
+    }
+
+    function enqueueVoiceSentence(sentence, sessionId, isFinal = false) {
+      if (sessionId !== (window.__NX_VOICE_SESSION_ID__ || 0) || !window.__NX_LIVE_VOICE_ACTIVE__) return;
+      const clean = String(sentence || "").trim();
+      if (clean) voiceTtsQueue.push(clean);
+      if (isFinal) voiceTtsStreamEnded = true;
+      pumpVoiceTtsQueue(sessionId);
+    }
+
     async function startDirectStreaming(ticketState, url, request) {
       if (pendingRequest !== request || (request.type !== "request_stream_ticket" && request.type !== "request_regenerate_ticket")) return;
+      if (request.voiceSessionId && request.voiceSessionId !== (window.__NX_VOICE_SESSION_ID__ || 0)) {
+        unlockWorkspace();
+        return;
+      }
       clearRequestTimer();
       request.type = "direct_streaming";
       const controller = new AbortController();
       streamController = controller;
       setLoading(true);
       streamText = "";
+      const isVoiceTurn = Boolean(window.__NX_VOICE_AUTO_SPEAK__ && request.voiceSessionId === (window.__NX_VOICE_SESSION_ID__ || 0));
+      if (isVoiceTurn) {
+        window.__NX_VOICE_AUTO_SPEAK__ = false;
+        resetVoiceTtsQueue(request.voiceSessionId);
+      }
+      let spokenOffset = 0;
 
       try {
-        const res = await fetch(url, {
+        const fetchUrl = isVoiceTurn
+          ? (url + (url.includes("?") ? "&" : "?") + "voice_mode=1")
+          : url;
+        const res = await fetch(fetchUrl, {
           method: "POST",
           headers: {
             "Authorization": "Bearer " + ticketState.ticket,
@@ -2354,10 +2737,31 @@
         const reader = res.body.getReader();
         const decoder = new TextDecoder("utf-8");
         let buffer = "";
+        const liveEl = document.getElementById("nx-live-text");
+        let renderRafId = null;
+        let lastMdRenderAt = 0;
+
+        function flushLiveText(forceMd = false) {
+          if (!liveEl) return;
+          const now = performance.now();
+          if (forceMd || (now - lastMdRenderAt) >= 80) {
+            renderMarkdownContent(liveEl, streamText, "ai");
+            lastMdRenderAt = now;
+          } else {
+            liveEl.textContent = streamText;
+          }
+          if (chatStream.scrollHeight - chatStream.scrollTop - chatStream.clientHeight < 140) {
+            chatStream.scrollTop = chatStream.scrollHeight;
+          }
+        }
 
         while (true) {
           const { done, value } = await reader.read();
           if (pendingRequest !== request) return;
+          if (request.voiceSessionId && request.voiceSessionId !== (window.__NX_VOICE_SESSION_ID__ || 0)) {
+            controller.abort();
+            return;
+          }
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
           let nl;
@@ -2368,21 +2772,30 @@
             const ev = JSON.parse(line);
             if (ev.type === "chunk" && typeof ev.content === "string") {
               streamText += ev.content;
-              const liveEl = document.getElementById("nx-live-text");
-              if (liveEl) renderMarkdownContent(liveEl, streamText, "ai");
-              chatStream.scrollTop = chatStream.scrollHeight;
+              if (isVoiceTurn && request.voiceSessionId === (window.__NX_VOICE_SESSION_ID__ || 0)) {
+                const pendingSlice = streamText.slice(spokenOffset);
+                const sentMatch = pendingSlice.match(/^([\s\S]{20,}?[.!?।\n])(?:\s|$)/);
+                if (sentMatch) {
+                  spokenOffset += sentMatch[1].length;
+                  enqueueVoiceSentence(sentMatch[1], request.voiceSessionId, false);
+                }
+              }
+              if (!renderRafId) {
+                renderRafId = requestAnimationFrame(() => {
+                  renderRafId = null;
+                  if (pendingRequest === request) flushLiveText(false);
+                });
+              }
             } else if (ev.type === "error") {
               throw new Error(ev.message || "AI error");
             } else if (ev.type === "done") {
+              if (renderRafId) { cancelAnimationFrame(renderRafId); renderRafId = null; }
+              flushLiveText(true);
               request.receivedDone = true;
               finishStreaming(request, true, ev.conversation_id);
-              if (window.__NX_VOICE_AUTO_SPEAK__) {
-                window.__NX_VOICE_AUTO_SPEAK__ = false;
-                if (streamText && streamText.trim()) {
-                  speakTextWithBackend(streamText.trim(), null, (stName) => {
-                    if (typeof setVoiceState === "function") setVoiceState(stName, false);
-                  });
-                }
+              if (isVoiceTurn && request.voiceSessionId === (window.__NX_VOICE_SESSION_ID__ || 0)) {
+                const tail = streamText.slice(spokenOffset).trim();
+                enqueueVoiceSentence(tail, request.voiceSessionId, true);
               }
               return;
             }
@@ -2390,6 +2803,9 @@
         }
       } catch (err) {
         if (pendingRequest !== request) return;
+        if (isVoiceTurn) {
+          if (typeof window.__NX_VOICE_ON_ERROR__ === "function") window.__NX_VOICE_ON_ERROR__();
+        }
         finishStreaming(request, false, err.name === "AbortError" ? "Response stopped." : (err.message || "Connection error."));
       }
     }
@@ -2400,7 +2816,12 @@
       if (!text || pendingRequest) return;
       if (!USER_STATE.loggedIn) { showToast("Please log in from the bottom-left profile menu."); return; }
       const eventId = createEventId();
-      pendingRequest = { type: "request_stream_ticket", eventId: eventId, text: text };
+      pendingRequest = {
+        type: "request_stream_ticket",
+        eventId: eventId,
+        text: text,
+        voiceSessionId: window.__NX_LIVE_VOICE_ACTIVE__ ? (window.__NX_VOICE_SESSION_ID__ || 0) : 0
+      };
       renderMessages(serverMessages);
       appendMessage("user", text);
       chatInput.value = "";
@@ -2408,7 +2829,11 @@
       createLiveResponse();
       setLoading(true);
       armRequestTimeout(pendingRequest, 30000);
-      emitChatEvent("request_stream_ticket", { message: text }, eventId);
+      const isNewChat = Boolean(window.__NX_FORCE_NEW_CHAT__);
+      window.__NX_FORCE_NEW_CHAT__ = false;
+      const ragConvId = window.__NX_RAG_CONVERSATION_ID__ || null;
+      window.__NX_RAG_CONVERSATION_ID__ = null;
+      emitChatEvent("request_stream_ticket", { message: text, new_chat: isNewChat, rag_conversation_id: ragConvId }, eventId);
     }
 
     function buildConversationRow(conversation, activeId, isPinned, projects) {
@@ -2570,6 +2995,8 @@
 
     function openConversation(conversationId) {
       if (!componentReady || pendingRequest || !USER_STATE.loggedIn) return;
+      window.__NX_FORCE_NEW_CHAT__ = false;
+      window.__NX_RAG_CONVERSATION_ID__ = null;
       const eventId = createEventId();
       pendingRequest = { type: "open_conversation", eventId: eventId };
       closeSidebar();
@@ -2582,11 +3009,22 @@
       closeSidebar();
       if (!USER_STATE.loggedIn) { showToast("Please log in first."); return; }
       if (streamController) { streamController.abort(); streamController = null; }
-      const eventId = createEventId();
-      pendingRequest = { type: "new_chat", eventId: eventId };
-      setLoading(true);
-      armRequestTimeout(pendingRequest, 30000);
-      emitChatEvent("new_chat", {}, eventId);
+      clearRequestTimer();
+      pendingRequest = null;
+      window.__NX_FORCE_NEW_CHAT__ = true;
+      window.__NX_RAG_CONVERSATION_ID__ = null;
+      const ragBar = document.getElementById("rag-file-chip-bar");
+      if (ragBar) ragBar.style.display = "none";
+      serverMessages = [];
+      lastRenderedMsgSig = "";
+      renderMessages([]);
+      workspace.classList.remove("has-messages");
+      chatInput.value = "";
+      chatInput.style.height = "28px";
+      setLoading(false);
+      document.querySelectorAll(".conversation-item.active").forEach(el => el.classList.remove("active"));
+      chatInput.focus();
+      if (typeof startWaveAnimation === "function") startWaveAnimation();
     }
 
     window.addEventListener("message", event => {
@@ -2606,6 +3044,20 @@
 
       if (args.event_error && args.last_event_id && !pendingRequest) {
         showToast(args.event_error);
+      }
+
+      if (args.clear_stored_token) {
+        try { localStorage.removeItem("nx_access_token"); } catch (_) {}
+      } else if (USER_STATE.loggedIn && args.rag_access_token) {
+        try { localStorage.setItem("nx_access_token", args.rag_access_token); } catch (_) {}
+      } else if (!USER_STATE.loggedIn && !args.logged_out && !window.__NX_RESTORE_TRIED__) {
+        try {
+          const savedTok = localStorage.getItem("nx_access_token");
+          if (savedTok) {
+            window.__NX_RESTORE_TRIED__ = true;
+            emitChatEvent("restore_session", { token: savedTok }, createEventId());
+          }
+        } catch (_) {}
       }
 
       if (!USER_STATE.loggedIn) {
@@ -2639,14 +3091,31 @@
         unlockWorkspace();
       }
 
+      if (window.__NX_FORCE_NEW_CHAT__) {
+        renderSidebarLists(conversations, pinnedIds, projects, null, args.history_error);
+        setLoading(false);
+        return;
+      }
+
+      const lastMsg = incoming.length ? incoming[incoming.length - 1] : null;
+      const msgSig = `${args.active_conversation_id || ""}:${incoming.length}:${lastMsg ? (lastMsg.id || "") + ":" + String(lastMsg.content || "").length : ""}`;
       serverMessages = incoming;
-      renderMessages(serverMessages);
+      if (msgSig !== lastRenderedMsgSig) {
+        lastRenderedMsgSig = msgSig;
+        renderMessages(serverMessages);
+      }
       renderSidebarLists(conversations, pinnedIds, projects, args.active_conversation_id, args.history_error);
       setLoading(false);
     });
 
     sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
-    sendToStreamlit("streamlit:setFrameHeight", { height: window.innerHeight });
+    function updateStreamlitFrameHeight() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      sendToStreamlit("streamlit:setFrameHeight", { height: Math.round(h) });
+    }
+    updateStreamlitFrameHeight();
+    window.addEventListener("resize", updateStreamlitFrameHeight);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", updateStreamlitFrameHeight);
 
     const voiceOverlay = document.getElementById('voice-overlay');
     const voiceHeading = document.getElementById('voice-heading');
@@ -2677,12 +3146,13 @@
       voiceDot.style.background = meta.dot;
     }
 
-    function openVoiceMode() { closeSidebar(); voiceOverlay.classList.add('active'); }
+    function openVoiceMode() { closeSidebar(); voiceOverlay.classList.add('active'); startParticleSphere(); }
     function closeVoiceMode() {
       stopCurrentAudio();
       window.__NX_VOICE_AUTO_SPEAK__ = false;
       if (typeof window.__NX_STOP_VOICE_MIC__ === 'function') window.__NX_STOP_VOICE_MIC__();
       voiceOverlay.classList.remove('active');
+      startWaveAnimation();
     }
     voiceSpeakReplyBtn.addEventListener('click', () => {
       const lastAi = [...serverMessages].reverse().find(m => (m.role === 'ai' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim());
@@ -2719,7 +3189,10 @@
       const phi = Math.acos(1 - (2 * (i + 0.5)) / 760);
       spherePoints.push({ x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi), phi, theta, seed: i * 0.09 });
     }
+    let sphereRafId = null;
     function renderParticleSphere() {
+      sphereRafId = null;
+      if (!voiceOverlay.classList.contains('active')) return;
       pCtx.clearRect(0, 0, 320, 320);
       const cx = 160, cy = 160, baseRadius = 102, t = performance.now() * 0.001;
       const cosY = Math.cos(sphereAngleY), sinY = Math.sin(sphereAngleY), cosX = Math.cos(0.28), sinX = Math.sin(0.28);
@@ -2736,9 +3209,13 @@
         pCtx.fill();
       }
       sphereAngleY += (voiceState === 'thinking' ? 0.024 : 0.006);
-      requestAnimationFrame(renderParticleSphere);
+      sphereRafId = requestAnimationFrame(renderParticleSphere);
     }
-    renderParticleSphere();
+    function startParticleSphere() {
+      if (!sphereRafId && voiceOverlay.classList.contains('active')) {
+        sphereRafId = requestAnimationFrame(renderParticleSphere);
+      }
+    }
   </script>
 
   <script>
@@ -2799,13 +3276,13 @@
         </div>
       `;
       document.body.appendChild(view);
-      const sb = document.getElementById("sidebar-drawer") || document.querySelector(".sidebar-drawer");
-      const bd = document.getElementById("sidebar-backdrop") || document.querySelector(".sidebar-backdrop");
-      if (sb) sb.classList.remove("open");
-      if (bd) bd.classList.remove("open");
+      if (typeof setSidebar === "function") setSidebar(false);
 
       document.getElementById("nx-pl-back").onclick = () => {
         view.remove();
+        if (typeof setSidebar === "function") {
+          setSidebar(typeof nxDesktopSidebar !== "undefined" ? nxDesktopSidebar.matches : false);
+        }
         if (typeof window.scrollChatToBottom === "function") {
           window.scrollChatToBottom();
         }
@@ -2854,7 +3331,11 @@
   let mediaRecorder = null;
   let audioChunks = [];
   let activeStream = null;
-  let isRecording = false;
+  let audioCtx = null;
+  let vadTimer = null;
+  let sttController = null;
+  let liveSessionActive = false;
+  let isProcessingTurn = false;
 
   function getSttUrl() {
     const args = window.__NX_LATEST_PROPS__ || latestRenderArgs || {};
@@ -2867,32 +3348,80 @@
     return "http://127.0.0.1:8000/api/voice/stt";
   }
 
-  function cleanupStream() {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
+  function stopVadAndRecorder() {
+    if (vadTimer) { clearInterval(vadTimer); vadTimer = null; }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (_) {}
+      audioCtx = null;
+    }
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
       try { mediaRecorder.onstop = null; mediaRecorder.stop(); } catch (_) {}
     }
     if (activeStream) {
-      activeStream.getTracks().forEach(t => {
-        try { t.stop(); } catch (_) {}
-      });
+      activeStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
       activeStream = null;
     }
     mediaRecorder = null;
     audioChunks = [];
-    isRecording = false;
   }
-  window.__NX_STOP_VOICE_MIC__ = cleanupStream;
+
+  function stopAllLiveVoice() {
+    window.__NX_VOICE_SESSION_ID__ = (window.__NX_VOICE_SESSION_ID__ || 0) + 1;
+    liveSessionActive = false;
+    window.__NX_LIVE_VOICE_ACTIVE__ = false;
+    isProcessingTurn = false;
+    window.__NX_VOICE_AUTO_SPEAK__ = false;
+    if (sttController) {
+      try { sttController.abort(); } catch (_) {}
+      sttController = null;
+    }
+    if (typeof streamController !== "undefined" && streamController) {
+      try { streamController.abort(); } catch (_) {}
+      streamController = null;
+    }
+    if (typeof pendingRequest !== "undefined" && pendingRequest) {
+      if (typeof clearRequestTimer === "function") clearRequestTimer();
+      pendingRequest = null;
+      if (typeof setLoading === "function") setLoading(false);
+    }
+    stopVadAndRecorder();
+    if (typeof stopCurrentAudio === "function") stopCurrentAudio();
+    if (freshStartBtn) {
+      freshStartBtn.textContent = "Start conversation";
+      freshStartBtn.disabled = false;
+    }
+  }
+  window.__NX_STOP_VOICE_MIC__ = stopAllLiveVoice;
+
+  window.__NX_VOICE_ON_REPLY_SPOKEN__ = function() {
+    isProcessingTurn = false;
+    if (liveSessionActive && voiceOverlay.classList.contains("active")) {
+      startListeningTurn();
+    }
+  };
+  window.__NX_VOICE_ON_ERROR__ = function() {
+    isProcessingTurn = false;
+    setVoiceState("error", false);
+    if (freshStartBtn) {
+      freshStartBtn.textContent = liveSessionActive ? "Listening..." : "Start conversation";
+      freshStartBtn.disabled = false;
+    }
+  };
 
   async function sendAudioToStt(blob, mimeType) {
-    if (!blob || blob.size === 0) {
-      setVoiceState("error", false);
-      startBtn.textContent = "Start conversation";
-      showToast("No audio captured from microphone.");
+    if (!liveSessionActive) return;
+    if (!blob || blob.size < 400) {
+      isProcessingTurn = false;
+      if (liveSessionActive) startListeningTurn();
       return;
     }
 
+    isProcessingTurn = true;
     setVoiceState("thinking", false);
-    startBtn.textContent = "Transcribing...";
+    freshStartBtn.textContent = "Thinking...";
+
+    const controller = new AbortController();
+    sttController = controller;
 
     try {
       const m = (mimeType || "").toLowerCase();
@@ -2903,22 +3432,24 @@
 
       const res = await fetch(getSttUrl(), {
         method: "POST",
-        body: formData
+        body: formData,
+        signal: controller.signal
       });
 
+      if (!liveSessionActive) return;
       if (!res.ok) {
         const errText = await res.text().catch(() => "");
         throw new Error(`STT HTTP ${res.status} ${errText}`);
       }
 
       const data = await res.json();
+      sttController = null;
       const transcript = String((data && data.transcript) || "").trim();
       console.log("NEXORA_STT_TRANSCRIPT:", transcript);
 
       if (!transcript) {
-        setVoiceState("idle", false);
-        startBtn.textContent = "Start conversation";
-        showToast("Empty speech detected. Speak clearly and tap Stop & send.");
+        isProcessingTurn = false;
+        if (liveSessionActive) startListeningTurn();
         return;
       }
 
@@ -2936,6 +3467,12 @@
         inputEl.dispatchEvent(new Event("change", { bubbles: true }));
       }
 
+      if (pendingRequest) {
+        isProcessingTurn = false;
+        if (liveSessionActive) startListeningTurn();
+        return;
+      }
+
       window.__NX_VOICE_AUTO_SPEAK__ = true;
 
       let dispatched = false;
@@ -2951,14 +3488,125 @@
         emitChatEvent("request_stream_ticket", { message: transcript }, createEventId());
         dispatched = true;
       }
+      if (!dispatched) {
+        window.__NX_VOICE_AUTO_SPEAK__ = false;
+      }
 
       console.log("NEXORA_VOICE_DISPATCHED:", dispatched, transcript);
     } catch (err) {
+      if (err && err.name === "AbortError") return;
       console.error("NEXORA_STT_ERROR:", err);
+      isProcessingTurn = false;
       setVoiceState("error", false);
       showToast("STT failed: " + (err.message || "error"));
-    } finally {
-      startBtn.textContent = "Start conversation";
+      if (liveSessionActive) {
+        setTimeout(() => { if (liveSessionActive && !isProcessingTurn) startListeningTurn(); }, 1200);
+      } else {
+        freshStartBtn.textContent = "Start conversation";
+      }
+    }
+  }
+
+  async function startListeningTurn() {
+    if (!liveSessionActive || isProcessingTurn) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      stopAllLiveVoice();
+      setVoiceState("error", false);
+      showToast("Microphone recording is not supported in this browser.");
+      return;
+    }
+
+    stopVadAndRecorder();
+
+    try {
+      activeStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      if (!liveSessionActive) { stopVadAndRecorder(); return; }
+
+      const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+      const chosenMime = preferredTypes.find(t => {
+        try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; }
+      }) || "";
+      mediaRecorder = chosenMime ? new MediaRecorder(activeStream, { mimeType: chosenMime }) : new MediaRecorder(activeStream);
+      audioChunks = [];
+
+      const AC = window.AudioContext || window.webkitAudioContext;
+      let analyser = null;
+      let dataArray = null;
+      if (AC) {
+        try {
+          audioCtx = new AC();
+          if (audioCtx.state === "suspended") await audioCtx.resume();
+          const src = audioCtx.createMediaStreamSource(activeStream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          src.connect(analyser);
+          dataArray = new Float32Array(analyser.fftSize);
+        } catch (_) {
+          analyser = null;
+        }
+      }
+
+      let hasSpoken = false;
+      let speechStartAt = 0;
+      let lastSpeechAt = 0;
+      const turnStartAt = performance.now();
+      const SPEECH_RMS_THRESHOLD = 0.018;
+      const SILENCE_HANGOVER_MS = 1500;
+      const MAX_IDLE_WAIT_MS = 12000;
+
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        const mime = (mediaRecorder && mediaRecorder.mimeType) || chosenMime || "audio/mp4";
+        const capturedBlob = new Blob(audioChunks, { type: mime });
+        const spoke = hasSpoken && (lastSpeechAt - speechStartAt >= 180);
+        stopVadAndRecorder();
+        if (!liveSessionActive) return;
+        if (!spoke) {
+          startListeningTurn();
+          return;
+        }
+        await sendAudioToStt(capturedBlob, mime);
+      };
+
+      mediaRecorder.start(250);
+      setVoiceState("listening", false);
+      freshStartBtn.textContent = "Listening...";
+
+      vadTimer = setInterval(() => {
+        if (!liveSessionActive || !mediaRecorder || mediaRecorder.state !== "recording") return;
+        if (typeof isMuted !== "undefined" && isMuted) return;
+        const now = performance.now();
+        if (analyser && dataArray) {
+          analyser.getFloatTimeDomainData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i] * dataArray[i];
+          const rms = Math.sqrt(sum / dataArray.length);
+          if (rms > SPEECH_RMS_THRESHOLD) {
+            if (!hasSpoken) {
+              hasSpoken = true;
+              speechStartAt = now;
+            }
+            lastSpeechAt = now;
+          } else if (hasSpoken && (now - lastSpeechAt >= SILENCE_HANGOVER_MS)) {
+            if (vadTimer) { clearInterval(vadTimer); vadTimer = null; }
+            try { mediaRecorder.stop(); } catch (_) {}
+            return;
+          } else if (!hasSpoken && (now - turnStartAt >= MAX_IDLE_WAIT_MS)) {
+            if (vadTimer) { clearInterval(vadTimer); vadTimer = null; }
+            try { mediaRecorder.stop(); } catch (_) {}
+            return;
+          }
+        }
+      }, 80);
+    } catch (err) {
+      stopAllLiveVoice();
+      setVoiceState("error", false);
+      showToast("Mic permission denied or unavailable: " + (err.message || "error"));
     }
   }
 
@@ -2967,76 +3615,117 @@
   freshStartBtn.textContent = "Start conversation";
 
   freshStartBtn.addEventListener("click", async () => {
-    if (typeof demoCycleTimer !== "undefined" && demoCycleTimer) {
-      clearInterval(demoCycleTimer);
-    }
-
-    if (!isRecording) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-        showToast("Microphone recording is not supported in this browser context.");
-        return;
-      }
-      try {
-        isMuted = false;
-        if (typeof voiceMuteBtn !== "undefined" && voiceMuteBtn) voiceMuteBtn.textContent = "Mute";
-        activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
-        const chosenMime = preferredTypes.find(t => MediaRecorder.isTypeSupported(t)) || "";
-        mediaRecorder = chosenMime ? new MediaRecorder(activeStream, { mimeType: chosenMime }) : new MediaRecorder(activeStream);
-        audioChunks = [];
-
-        mediaRecorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) {
-            audioChunks.push(ev.data);
-          }
-        };
-
-        mediaRecorder.onstop = async () => {
-          const mime = mediaRecorder ? mediaRecorder.mimeType : "audio/webm";
-          const capturedBlob = new Blob(audioChunks, { type: mime || "audio/webm" });
-          cleanupStream();
-          await sendAudioToStt(capturedBlob, mime);
-        };
-
-        mediaRecorder.start();
-        isRecording = true;
-        setVoiceState("listening", false);
-        freshStartBtn.textContent = "Stop & send";
-      } catch (err) {
-        cleanupStream();
-        setVoiceState("idle", false);
-        freshStartBtn.textContent = "Start conversation";
-        showToast("Mic permission denied or unavailable: " + (err.message || "error"));
-      }
-    } else {
-      freshStartBtn.textContent = "Processing...";
-      try {
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-          mediaRecorder.stop();
-        } else {
-          cleanupStream();
-          setVoiceState("idle", false);
-          freshStartBtn.textContent = "Start conversation";
-        }
-      } catch (_) {
-        cleanupStream();
-        setVoiceState("idle", false);
-        freshStartBtn.textContent = "Start conversation";
-      }
-    }
+    if (typeof window.unlockSafariAudio === "function") window.unlockSafariAudio();
+    if (liveSessionActive) return;
+    window.__NX_VOICE_SESSION_ID__ = (window.__NX_VOICE_SESSION_ID__ || 0) + 1;
+    window.__NX_LIVE_VOICE_ACTIVE__ = true;
+    isMuted = false;
+    if (typeof voiceMuteBtn !== "undefined" && voiceMuteBtn) voiceMuteBtn.textContent = "Mute";
+    liveSessionActive = true;
+    isProcessingTurn = false;
+    await startListeningTurn();
   });
 
   if (endBtn) {
     endBtn.addEventListener("click", () => {
-      if (mediaRecorder && mediaRecorder.state !== "inactive") {
-        try { mediaRecorder.onstop = null; mediaRecorder.stop(); } catch (_) {}
-      }
-      cleanupStream();
+      stopAllLiveVoice();
       setVoiceState("idle", false);
-      freshStartBtn.textContent = "Start conversation";
     });
   }
 })();
   </script>
+
+<script>
+(function initNexoraRagUpload() {
+  const fileInput = document.getElementById("rag-file-input");
+  const chipBar = document.getElementById("rag-file-chip-bar");
+  const chip = document.getElementById("rag-file-chip");
+  if (!fileInput) return;
+
+  function resolveConversationId() {
+    if (window.__NX_FORCE_NEW_CHAT__) {
+      return window.__NX_RAG_CONVERSATION_ID__ || 0;
+    }
+    return (
+      (typeof latestRenderArgs !== "undefined" && latestRenderArgs && latestRenderArgs.active_conversation_id) ||
+      (window.__NX_LATEST_PROPS__ && window.__NX_LATEST_PROPS__.active_conversation_id) ||
+      window.__NX_RAG_CONVERSATION_ID__ ||
+      0
+    );
+  }
+
+  fileInput.addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    const convId = resolveConversationId();
+    if (chipBar && chip) {
+      chipBar.style.display = "block";
+      chip.textContent = `Uploading ${file.name}...`;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("conversation_id", String(convId));
+
+      const ragToken =
+        (typeof latestRenderArgs !== "undefined" && latestRenderArgs && latestRenderArgs.rag_access_token) ||
+        (window.__NX_LATEST_PROPS__ && window.__NX_LATEST_PROPS__.rag_access_token) ||
+        "";
+      if (!ragToken) {
+        if (chip) chip.textContent = "Upload requires an active login session (refresh page if just logged in).";
+        return;
+      }
+      const headers = { "Authorization": `Bearer ${ragToken}` };
+
+      const response = await fetch("http://127.0.0.1:8000/api/rag/upload", {
+        method: "POST",
+        headers,
+        body: formData,
+      });
+      const payload = await response.json();
+
+      if (!response.ok) {
+        if (chip) chip.textContent = `Upload failed: ${payload.detail || response.status}`;
+        return;
+      }
+
+      const uploadedConvId = Number(payload.conversation_id || convId || 0);
+      if (uploadedConvId > 0) {
+        window.__NX_RAG_CONVERSATION_ID__ = uploadedConvId;
+      }
+
+      if (chip) {
+        chip.textContent = `✕ ${payload.filename} (${payload.chunks_stored} chunks)`;
+        chip.style.cursor = "pointer";
+        chip.title = "Click to remove uploaded document";
+        chip.onclick = async () => {
+          try {
+            const delUrl = `http://127.0.0.1:8000/api/rag/clear?conversation_id=${encodeURIComponent(String(uploadedConvId))}&filename=${encodeURIComponent(payload.filename)}`;
+            const delRes = await fetch(delUrl, { method: "DELETE", headers });
+            if (delRes.ok) {
+              chip.textContent = "";
+              chip.onclick = null;
+              if (window.__NX_RAG_CONVERSATION_ID__ === uploadedConvId) {
+                window.__NX_RAG_CONVERSATION_ID__ = null;
+              }
+              if (chipBar) chipBar.style.display = "none";
+            } else {
+              if (typeof showToast === "function") showToast("Failed to remove document.");
+            }
+          } catch (e) {
+            if (typeof showToast === "function") showToast("Remove error: " + (e.message || "error"));
+          }
+        };
+      }
+    } catch (err) {
+      if (chip) chip.textContent = `Upload error: ${err.message}`;
+    } finally {
+      fileInput.value = "";
+    }
+  });
+})();
+</script>
 </body>
 </html>

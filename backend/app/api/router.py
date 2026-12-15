@@ -1,3 +1,4 @@
+from app.api.routes.rag import router as rag_router
 
 from fastapi import APIRouter
 from app.api.routes.admin import router as admin_router
@@ -15,3 +16,4 @@ api_router.include_router(chat_router)
 api_router.include_router(admin_router)
 api_router.include_router(conversation_router)
 api_router.include_router(integrations_router)
+api_router.include_router(rag_router)

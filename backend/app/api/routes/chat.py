@@ -11,7 +11,7 @@ from threading import Lock
 
 import jwt
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
@@ -376,7 +376,8 @@ def issue_streaming_ticket(
 def build_streaming_response(
     request: ChatRequest,
     user_id: int,
-    db: Session
+    db: Session,
+    voice_mode: bool = False,
 ):
 
     service = ConversationService(db)
@@ -445,10 +446,9 @@ def build_streaming_response(
 
         try:
 
-            route_preview = router_node({
-                "message": message,
-                "web_tools": True,
-            })
+            _voice_tool_hints = ("flight", "hotel", "train", "bus", "movie", "cinema", "gmail", "email", "calendar", "schedule", "drive", "weather", "news", "search")
+            _use_router = (not voice_mode) or any(h in message.lower() for h in _voice_tool_hints)
+            route_preview = router_node({"message": message, "web_tools": True}) if _use_router else {"intent": "chat"}
 
             if route_preview.get("intent") == "tool":
                 agent_result = await anyio.to_thread.run_sync(
@@ -477,9 +477,21 @@ def build_streaming_response(
                     }, ensure_ascii=False) + "\n"
 
             else:
+                rag_ctx = ""
+                if conversation_id is not None:
+                    from app.agents.nodes import get_rag_context_for_turn
+                    rag_ctx = get_rag_context_for_turn(message, int(conversation_id), user_id=int(user_id or 0))
+                stream_message = f"{rag_ctx}\n\nUser Question:\n{message}" if rag_ctx else message
                 stream = generate_async_stream_response(
-                    message=message,
-                    history=history
+                    message=stream_message,
+                    history=(history[-4:] if voice_mode else history),
+                    thinking_budget=(0 if voice_mode else None),
+                    system_override=(
+                        "You are Nexora AI, a fast voice assistant. Answer concisely in 2-4 natural spoken sentences "
+                        "in the exact language the user spoke (English, Malayalam, or Manglish). "
+                        "Avoid markdown tables, bullet lists, or code blocks."
+                        if voice_mode else None
+                    ),
                 )
 
                 async for chunk in stream:
@@ -678,6 +690,7 @@ def stream_message(
 @router.post("/stream/ticket")
 def stream_with_ticket(
     request: ChatRequest,
+    voice_mode: int = Query(default=0),
     credentials: HTTPAuthorizationCredentials | None = Depends(
         ticket_bearer
     ),
@@ -811,7 +824,9 @@ def stream_with_ticket(
 
         user_id=user_id,
 
-        db=db
+        db=db,
+
+        voice_mode=bool(voice_mode),
 
     )
 

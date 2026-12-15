@@ -1,3 +1,6 @@
+import time
+from threading import Lock
+
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
@@ -9,6 +12,9 @@ from app.db.repositories.user_repository import UserRepository
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
+_USER_CACHE: dict[int, tuple[float, object]] = {}
+_USER_CACHE_LOCK = Lock()
+_USER_CACHE_TTL = 60.0
 
 
 def get_current_user(
@@ -32,10 +38,20 @@ def get_current_user(
     except (InvalidTokenError, ValueError, TypeError, KeyError):
         raise unauthorized
 
+    now = time.monotonic()
+    with _USER_CACHE_LOCK:
+        cached = _USER_CACHE.get(user_id)
+        if cached and cached[0] > now:
+            return cached[1]
+
     user = UserRepository(db).get_by_id(user_id)
 
     if user is None or not user.is_active:
         raise unauthorized
+
+    db.expunge(user)
+    with _USER_CACHE_LOCK:
+        _USER_CACHE[user_id] = (now + _USER_CACHE_TTL, user)
 
     return user
 

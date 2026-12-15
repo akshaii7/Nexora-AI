@@ -245,76 +245,73 @@ iframe[title*="nexora_chat_ui"] {
     stream_pending = bool(st.session_state.get("nx_stream_ticket"))
     conversations = []
     history_error = ""
+    google_workspace_state = {"connected": False, "email": None}
+    google_connect_url = ""
 
     if logged_in:
         cached_history = st.session_state.get("nx_history_cache")
-
-        if (
+        need_history = not (
             cached_history
-            and (
-                stream_pending
-                or monotonic() - cached_history["time"] < NX_HISTORY_CACHE_TTL
-            )
-        ):
+            and (stream_pending or monotonic() - cached_history["time"] < NX_HISTORY_CACHE_TTL)
+        )
+        if not need_history:
             conversations = cached_history["data"]
-        else:
-            try:
-                history_response = get_conversations(access_token=token)
 
-                if history_response.status_code == 401:
-                    logout()
-                    return
-
-                if history_response.status_code == 403:
-                    invalidate_history_cache()
-                    history_error = "Access denied."
-
-                elif history_response.status_code == 200:
-                    data = history_response.json()
-
-                    if not isinstance(data, list):
-                        raise ValueError("Invalid history response.")
-
-                    conversations = [
-                        {
-                            "id": item["id"],
-                            "title": item.get("title", "New Chat")
-                        }
-                        for item in data
-                        if isinstance(item, dict)
-                        and type(item.get("id")) is int
-                        and item["id"] > 0
-                    ]
-
-                    st.session_state["nx_history_cache"] = {
-                        "data": conversations,
-                        "time": monotonic()
-                    }
-                else:
-                    history_error = "Unable to load chat history."
-
-            except requests.exceptions.Timeout:
-                history_error = "Chat history request timed out."
-
-            except (
-                requests.exceptions.RequestException,
-                ValueError,
-                TypeError
-            ):
-                history_error = "Unable to load chat history."
-
-    google_workspace_state = {"connected": False, "email": None}
-    if logged_in and token:
         gw_cache = st.session_state.get("nx_gw_status_cache")
-        if gw_cache and gw_cache.get("token") == token and (monotonic() - gw_cache.get("time", 0) < 20):
+        gw_url_cache = st.session_state.get("nx_gw_connect_url_cache")
+        need_status = bool(token) and not (gw_cache and gw_cache.get("token") == token and (monotonic() - gw_cache.get("time", 0) < 20))
+        if not need_status and gw_cache:
             google_workspace_state = gw_cache["data"]
-        else:
-            google_workspace_state = get_google_workspace_status(token)
-            st.session_state["nx_gw_status_cache"] = {
-                "token": token,
-                "data": google_workspace_state,
-                "time": monotonic(),
-            }
+        need_url = bool(token) and (not google_workspace_state.get("connected")) and not (
+            gw_url_cache and gw_url_cache.get("token") == token and (monotonic() - gw_url_cache.get("time", 0) < 300)
+        )
+        if not need_url and not google_workspace_state.get("connected") and gw_url_cache:
+            google_connect_url = gw_url_cache.get("url") or ""
+
+        if need_history or need_status or need_url:
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                f_hist = pool.submit(get_conversations, access_token=token) if need_history else None
+                f_status = pool.submit(get_google_workspace_status, token) if need_status else None
+                f_url = pool.submit(get_google_connect_url, token) if need_url else None
+
+                if f_hist is not None:
+                    try:
+                        history_response = f_hist.result()
+                        if history_response.status_code == 401:
+                            logout()
+                            return
+                        if history_response.status_code == 403:
+                            invalidate_history_cache()
+                            history_error = "Access denied."
+                        elif history_response.status_code == 200:
+                            data = history_response.json()
+                            if not isinstance(data, list):
+                                raise ValueError("Invalid history response.")
+                            conversations = [
+                                {"id": item["id"], "title": item.get("title", "New Chat")}
+                                for item in data
+                                if isinstance(item, dict) and type(item.get("id")) is int and item["id"] > 0
+                            ]
+                            st.session_state["nx_history_cache"] = {"data": conversations, "time": monotonic()}
+                        else:
+                            history_error = "Unable to load chat history."
+                    except requests.exceptions.Timeout:
+                        history_error = "Chat history request timed out."
+                    except requests.exceptions.RequestException:
+                        history_error = "Backend unavailable. Please check that the backend server is running."
+                    except (ValueError, TypeError):
+                        history_error = "Unable to load chat history."
+
+                if f_status is not None:
+                    google_workspace_state = f_status.result()
+                    st.session_state["nx_gw_status_cache"] = {"token": token, "data": google_workspace_state, "time": monotonic()}
+
+                if f_url is not None:
+                    fetched_url = f_url.result() or ""
+                    st.session_state["nx_gw_connect_url_cache"] = {"token": token, "url": fetched_url, "time": monotonic()}
+                    if not google_workspace_state.get("connected"):
+                        google_connect_url = fetched_url
 
     # ==========================================
     # RENDER CUSTOM CHAT COMPONENT
@@ -328,7 +325,7 @@ iframe[title*="nexora_chat_ui"] {
             "phone": user_phone,
             "avatarUrl": user_avatar,
             "initials": initials,
-            "plan": "V.01",
+            "plan": "",
             "accounts": saved_accounts
         },
         messages=messages,
@@ -345,8 +342,11 @@ iframe[title*="nexora_chat_ui"] {
         ),
         regenerate_stream_url=f"{BASE_URL}/chat/regenerate/stream/ticket",
         stream_url=f"{BASE_URL}/chat/stream/ticket",
+        rag_access_token=(token if logged_in else ""),
+        logged_out=bool(st.session_state.get("nx_logged_out")),
+        clear_stored_token=bool(st.session_state.pop("nx_clear_stored_token", False)),
         google_workspace=google_workspace_state,
-        google_connect_url=(get_google_connect_url(token) if (logged_in and token and not google_workspace_state.get("connected")) else ""),
+        google_connect_url=google_connect_url,
         is_admin=bool(str(((locals().get("user_data") or st.session_state.get("user") or {})).get("role", "")).lower() == "admin" or bool(((locals().get("user_data") or st.session_state.get("user") or {})).get("is_admin"))),
         key="nexora_chat_workspace_main",
         default=None
@@ -396,6 +396,32 @@ iframe[title*="nexora_chat_ui"] {
     if action == "auth_logout":
         print("DEBUG_AUTH_LOGOUT_TRIGGERED:", event_id)
         logout()
+        return
+
+    if action == "restore_session":
+        restore_token = event.get("token")
+        if isinstance(restore_token, str) and restore_token.strip() and not logged_in and not st.session_state.get("nx_logged_out"):
+            try:
+                resp = get_current_user(restore_token.strip())
+                if resp.status_code == 200:
+                    u_data = resp.json()
+                    if isinstance(u_data, dict):
+                        st.session_state["authenticated"] = True
+                        st.session_state["nx_logged_out"] = False
+                        st.session_state["access_token"] = restore_token.strip()
+                        st.session_state["user"] = u_data
+                        st.session_state["role"] = u_data.get("role", "USER")
+                        st.session_state["auth_view"] = None
+                        st.session_state["nx_profile_cache"] = {"data": u_data, "time": monotonic()}
+                        st.session_state["current_page"] = "admin" if u_data.get("role") == "ADMIN" else "workspace"
+                        st.rerun()
+                        return
+                elif resp.status_code in (401, 403):
+                    st.session_state["nx_clear_stored_token"] = True
+                    st.rerun()
+                    return
+            except Exception:
+                pass
         return
 
     if action == "add_account":
@@ -626,6 +652,12 @@ iframe[title*="nexora_chat_ui"] {
             return
 
         message = message.strip()
+        if event.get("new_chat"):
+            st.session_state["nx_messages"] = []
+            st.session_state["nx_conversation_id"] = None
+        elif isinstance(event.get("rag_conversation_id"), int) and event["rag_conversation_id"] > 0 and st.session_state.get("nx_conversation_id") is None:
+            st.session_state["nx_conversation_id"] = int(event["rag_conversation_id"])
+            invalidate_history_cache()
         conversation_id = st.session_state.get("nx_conversation_id")
 
         try:

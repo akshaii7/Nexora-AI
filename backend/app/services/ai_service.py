@@ -231,7 +231,10 @@ def generate_stream_response(
 
 async def generate_async_stream_response(
     message: str,
-    history: list[ChatMessage] | None = None
+    history: list[ChatMessage] | None = None,
+    thinking_budget: int | None = None,
+    system_suffix: str = "",
+    system_override: str | None = None,
 ):
 
     contents = build_contents(
@@ -248,12 +251,15 @@ async def generate_async_stream_response(
             yielded_any = False
 
             try:
+                base_sys = system_override if system_override is not None else (_nx_realtime_prefix() + str(SYSTEM_PROMPT))
+                sys_inst = base_sys + (f"\n{system_suffix}" if system_suffix else "")
+                cfg_kwargs = {
+                    "system_instruction": sys_inst
+                }
                 stream = await client.aio.models.generate_content_stream(
                     model=model_name,
                     contents=contents,
-                    config=types.GenerateContentConfig(
-                        system_instruction=_nx_realtime_prefix() + str(SYSTEM_PROMPT)
-                    )
+                    config=types.GenerateContentConfig(**cfg_kwargs),
                 )
 
                 logger.info(

@@ -9,8 +9,15 @@ def _get_cookie_controller():
     return CookieController(key="nx_auth_cookies")
 
 
+def _safe_cookie_get(controller, name: str):
+    try:
+        return controller.get(name)
+    except (TypeError, AttributeError):
+        return None
+
+
 def _load_saved_accounts(controller) -> list[dict]:
-    raw = controller.get("nx_saved_accounts")
+    raw = _safe_cookie_get(controller, "nx_saved_accounts")
     if isinstance(raw, list):
         return [a for a in raw if isinstance(a, dict) and a.get("token")]
     if isinstance(raw, str) and raw.strip():
@@ -155,6 +162,7 @@ def initialize_session():
 
     # Sync token to cookie only once when changed (prevents rerun loops)
     if st.session_state.get("authenticated") and current_token:
+        st.session_state["nx_logged_out"] = False
         if st.session_state.get("_nx_last_cookie_token") != current_token:
             st.session_state["_nx_last_cookie_token"] = current_token
             try:
@@ -169,7 +177,7 @@ def initialize_session():
         and not st.session_state.get("authenticated")
         and not st.session_state.get("_nx_cookie_checked")
     ):
-        cookie_token = controller.get("nx_access_token")
+        cookie_token = _safe_cookie_get(controller, "nx_access_token")
         if cookie_token:
             st.session_state["_nx_cookie_checked"] = True
             try:
@@ -186,6 +194,11 @@ def initialize_session():
                     st.session_state["current_page"] = (
                         "admin" if user_data.get("role") == "ADMIN" else "workspace"
                     )
+                elif resp.status_code in (401, 403):
+                    try:
+                        controller.remove("nx_access_token")
+                    except Exception:
+                        pass
             except Exception:
                 pass
 
@@ -215,7 +228,7 @@ def logout():
     _persist_saved_accounts(controller, remaining)
 
     try:
-        if controller.get("nx_access_token"):
+        if _safe_cookie_get(controller, "nx_access_token"):
             controller.remove("nx_access_token")
     except Exception:
         pass

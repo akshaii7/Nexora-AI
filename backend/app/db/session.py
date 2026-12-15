@@ -17,7 +17,9 @@ if database_url.startswith("postgresql://"):
 
 engine = create_engine(
     database_url,
-    pool_pre_ping=True,
+    pool_pre_ping=False,
+    pool_size=10,
+    max_overflow=10,
     pool_recycle=300,
     connect_args={"connect_timeout": 10}
 )
