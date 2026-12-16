@@ -5,8 +5,29 @@ from streamlit_cookies_controller import CookieController
 from services.auth_service import get_current_user
 
 
+COOKIE_MAX_AGE_SECONDS = 43200 * 60  # 30 days
+
+
 def _get_cookie_controller():
     return CookieController(key="nx_auth_cookies")
+
+
+def persist_session(token: str, user_data: dict):
+    """Persist JWT access token and basic session details in browser cookies (30 days)."""
+    controller = _get_cookie_controller()
+    st.session_state["nx_logged_out"] = False
+    st.session_state["_nx_last_cookie_token"] = token
+    meta = json.dumps({
+        "id": user_data.get("id"),
+        "name": user_data.get("name", "User"),
+        "email": user_data.get("email", ""),
+        "role": user_data.get("role", "USER"),
+    })
+    try:
+        controller.set("nx_access_token", token, max_age=COOKIE_MAX_AGE_SECONDS, same_site="lax")
+        controller.set("nx_user_meta", meta, max_age=COOKIE_MAX_AGE_SECONDS, same_site="lax")
+    except Exception:
+        pass
 
 
 def _safe_cookie_get(controller, name: str):
@@ -164,11 +185,7 @@ def initialize_session():
     if st.session_state.get("authenticated") and current_token:
         st.session_state["nx_logged_out"] = False
         if st.session_state.get("_nx_last_cookie_token") != current_token:
-            st.session_state["_nx_last_cookie_token"] = current_token
-            try:
-                controller.set("nx_access_token", current_token)
-            except Exception:
-                pass
+            persist_session(current_token, st.session_state.get("user") or {})
         return
 
     # Restore session from cookie on fresh page reload (never when explicitly logged out)
@@ -191,14 +208,13 @@ def initialize_session():
                     st.session_state["user"] = user_data
                     st.session_state["role"] = user_data.get("role", "USER")
                     st.session_state["auth_view"] = None
+                    st.session_state["nx_profile_cache"] = {
+                        "data": user_data,
+                        "time": monotonic(),
+                    }
                     st.session_state["current_page"] = (
                         "admin" if user_data.get("role") == "ADMIN" else "workspace"
                     )
-                elif resp.status_code in (401, 403):
-                    try:
-                        controller.remove("nx_access_token")
-                    except Exception:
-                        pass
             except Exception:
                 pass
 
@@ -230,6 +246,8 @@ def logout():
     try:
         if _safe_cookie_get(controller, "nx_access_token"):
             controller.remove("nx_access_token")
+        if _safe_cookie_get(controller, "nx_user_meta"):
+            controller.remove("nx_user_meta")
     except Exception:
         pass
 

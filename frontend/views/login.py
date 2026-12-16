@@ -4,6 +4,7 @@ import requests
 
 from services.auth_service import login_user
 from utils.auth_ui_theme import inject_glass_auth_theme
+from utils.session import persist_session
 
 
 def show_login():
@@ -73,6 +74,7 @@ def show_login():
 
                 st.session_state["access_token"] = access_token
                 st.session_state["authenticated"] = True
+                st.session_state["nx_logged_out"] = False
                 st.session_state["user"] = user
                 st.session_state["role"] = role
                 st.session_state["auth_view"] = None
@@ -85,6 +87,7 @@ def show_login():
                 st.session_state["current_page"] = (
                     "admin" if role == "ADMIN" else "workspace"
                 )
+                persist_session(access_token, user)
 
             st.rerun()
 
