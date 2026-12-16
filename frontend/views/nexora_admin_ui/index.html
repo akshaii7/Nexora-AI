@@ -1695,6 +1695,7 @@ $("backToChat").onclick = () => {
 
 $("logout").onclick = () => {
     if (!embedded || !componentReady || !backendReceived) return;
+    try { localStorage.removeItem("nx_access_token"); } catch (_) {}
     send("streamlit:setComponentValue", { value: { action: "logout", event_id: eventId() }, dataType: "json" });
 };
 

@@ -72,11 +72,23 @@ def show_login():
                     st.error("Invalid account role.")
                     return
 
+                for _stale_key in (
+                    "nx_history_cache",
+                    "nx_gw_status_cache",
+                    "nx_gw_connect_url_cache",
+                    "nx_conversation_id",
+                    "nx_messages",
+                    "nx_stream_ticket",
+                ):
+                    st.session_state.pop(_stale_key, None)
+
                 st.session_state["access_token"] = access_token
                 st.session_state["authenticated"] = True
                 st.session_state["nx_logged_out"] = False
+                st.session_state["nx_clear_stored_token"] = False
                 st.session_state["user"] = user
                 st.session_state["role"] = role
+                st.session_state["is_admin"] = (role == "ADMIN")
                 st.session_state["auth_view"] = None
                 st.session_state["nx_cache_owner"] = access_token
                 st.session_state["nx_profile_cache"] = {

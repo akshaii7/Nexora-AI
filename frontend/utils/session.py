@@ -235,7 +235,8 @@ def go_to_admin():
     st.rerun()
 
 
-def logout():
+def clear_session():
+    """Clear all stored auth cookies, tokens, and session state keys."""
     controller = _get_cookie_controller()
     user = st.session_state.get("user") or {}
     current_email = (user.get("email") or "").lower()
@@ -253,12 +254,19 @@ def logout():
 
     st.session_state.clear()
     st.session_state["nx_logged_out"] = True
+    st.session_state["nx_clear_stored_token"] = True
     st.session_state["_nx_cookie_checked"] = True
     st.session_state["authenticated"] = False
     st.session_state["access_token"] = None
     st.session_state["user"] = None
     st.session_state["role"] = None
+    st.session_state["is_admin"] = False
+    st.session_state["nx_cache_owner"] = None
     st.session_state["current_page"] = "workspace"
+
+
+def logout():
+    clear_session()
     st.rerun()
 
 
