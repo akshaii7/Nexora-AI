@@ -2445,7 +2445,8 @@
           adminBtn.type = "button";
           adminBtn.className = "popover-menu-item";
           adminBtn.innerHTML = `<span class="popover-menu-item-left"><span>🛡️</span><span>Admin Dashboard</span></span><span>›</span>`;
-          adminBtn.onclick = () => {
+          adminBtn.onclick = (e) => {
+            if (e) e.stopPropagation();
             menu.classList.remove("open");
             flyout.classList.remove("open");
             emitChatEvent("open_admin_dashboard", {}, createEventId());
@@ -3648,7 +3649,7 @@
       let dataArray = null;
       if (AC) {
         try {
-          audioCtx = new AC();
+          if (!audioCtx || audioCtx.state === "closed") audioCtx = new AC();
           if (audioCtx.state === "suspended") await audioCtx.resume();
           const src = audioCtx.createMediaStreamSource(activeStream);
           analyser = audioCtx.createAnalyser();
@@ -3663,9 +3664,10 @@
       let hasSpoken = false;
       let speechStartAt = 0;
       let lastSpeechAt = 0;
+      let manualStopRequested = false;
       const turnStartAt = performance.now();
-      const SPEECH_RMS_THRESHOLD = 0.018;
-      const SILENCE_HANGOVER_MS = 1500;
+      const SPEECH_RMS_THRESHOLD = 0.012;
+      const SILENCE_HANGOVER_MS = 1000;
       const MAX_IDLE_WAIT_MS = 12000;
 
       mediaRecorder.ondataavailable = (ev) => {
@@ -3675,7 +3677,7 @@
       mediaRecorder.onstop = async () => {
         const mime = (mediaRecorder && mediaRecorder.mimeType) || chosenMime || "audio/mp4";
         const capturedBlob = new Blob(audioChunks, { type: mime });
-        const spoke = hasSpoken && (lastSpeechAt - speechStartAt >= 180);
+        const spoke = manualStopRequested || (hasSpoken && (lastSpeechAt - speechStartAt >= 150));
         stopVadAndRecorder();
         if (!liveSessionActive) return;
         if (!spoke) {
@@ -3683,6 +3685,16 @@
           return;
         }
         await sendAudioToStt(capturedBlob, mime);
+      };
+
+      window.__NX_VOICE_MANUAL_STOP__ = () => {
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          manualStopRequested = true;
+          if (vadTimer) { clearInterval(vadTimer); vadTimer = null; }
+          try { mediaRecorder.stop(); } catch (_) {}
+          return true;
+        }
+        return false;
       };
 
       mediaRecorder.start(250);
@@ -3728,7 +3740,19 @@
 
   freshStartBtn.addEventListener("click", async () => {
     if (typeof window.unlockSafariAudio === "function") window.unlockSafariAudio();
-    if (liveSessionActive) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC && (!audioCtx || audioCtx.state === "closed")) {
+      try {
+        audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      } catch (_) {}
+    }
+    if (liveSessionActive) {
+      if (typeof window.__NX_VOICE_MANUAL_STOP__ === "function") {
+        window.__NX_VOICE_MANUAL_STOP__();
+      }
+      return;
+    }
     window.__NX_VOICE_SESSION_ID__ = (window.__NX_VOICE_SESSION_ID__ || 0) + 1;
     window.__NX_LIVE_VOICE_ACTIVE__ = true;
     isMuted = false;

@@ -169,15 +169,18 @@ async def speech_to_text(
             types.GenerateContentConfig(temperature=0.0),
         ),
     ]
+    import anyio
     for stt_client, stt_model, stt_cfg in stt_candidates:
         try:
-            stt_resp = stt_client.models.generate_content(
-                model=stt_model,
-                contents=[
-                    types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
-                    prompt,
-                ],
-                config=stt_cfg,
+            stt_resp = await anyio.to_thread.run_sync(
+                lambda _c=stt_client, _m=stt_model, _cfg=stt_cfg: _c.models.generate_content(
+                    model=_m,
+                    contents=[
+                        types.Part.from_bytes(data=audio_bytes, mime_type=mime_type),
+                        prompt,
+                    ],
+                    config=_cfg,
+                )
             )
             break
         except Exception as exc:
@@ -223,7 +226,7 @@ async def speech_to_text(
 
 
 @router.post("/tts")
-async def text_to_speech(payload: TTSRequest):
+def text_to_speech(payload: TTSRequest):
     import re as _re
     import shutil
     import subprocess

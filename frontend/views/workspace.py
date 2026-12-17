@@ -394,9 +394,12 @@ iframe[title*="nexora_chat_ui"] {
 
     if action == "open_admin_dashboard":
         st.session_state["_nx_cookie_checked"] = True
-        if st.session_state.get("current_page") != "admin":
-            st.session_state["current_page"] = "admin"
-            st.rerun()
+        st.session_state["auth_view"] = None
+        u_obj = st.session_state.get("user") or {}
+        if str(u_obj.get("role", "")).upper() == "ADMIN" or bool(u_obj.get("is_admin")):
+            st.session_state["role"] = "ADMIN"
+        st.session_state["current_page"] = "admin"
+        st.rerun()
         return
 
     if action == "auth_logout":
