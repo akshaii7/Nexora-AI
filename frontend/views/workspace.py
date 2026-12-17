@@ -185,6 +185,8 @@ def show_workspace():
             margin: 0 !important;
             max-width: 100vw !important;
             height: 100vh !important;
+            height: 100dvh !important;
+            min-height: 100dvh !important;
             overflow: hidden !important;
             background-color: #06070c !important;
         }
@@ -194,6 +196,7 @@ def show_workspace():
             inset: 0 !important;
             width: 100vw !important;
             height: 100vh !important;
+            height: 100dvh !important;
             border: none !important;
             z-index: 1 !important;
         }

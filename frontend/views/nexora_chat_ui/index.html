@@ -1431,7 +1431,12 @@
         padding: 56px 12px 0 !important;
         box-sizing: border-box !important;
       }
-      .chat-stream,
+      .chat-stream {
+        flex: 1 !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        padding-bottom: 110px !important;
+      }
       .hero-header {
         padding-bottom: 110px !important;
       }
@@ -1442,7 +1447,7 @@
         right: 0 !important;
         z-index: 50 !important;
         width: 100% !important;
-        padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
         border-radius: 28px !important;
         margin-bottom: 0 !important;
         flex-shrink: 0 !important;
@@ -1559,9 +1564,15 @@
         inset: 0 !important;
         z-index: 999 !important;
       }
+      .sidebar-scroll-area {
+        flex: 1 !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+      }
       .sidebar-profile-dock {
         margin-top: auto !important;
-        padding-bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+        flex-shrink: 0 !important;
+        padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
       }
 
       /* 3. Voice Mode Overlay Above Safari Bar */
@@ -1881,7 +1892,7 @@
       if (typeof args.stream_url === "string" && args.stream_url.includes("/chat/stream/ticket")) {
         return args.stream_url.replace("/chat/stream/ticket", "").replace(/\/+$/, "");
       }
-      return "http://127.0.0.1:8000/api";
+      return "https://nexora-ai-backend-eozn.onrender.com/api";
     }
     window.getApiBaseUrl = getApiBaseUrl;
 
