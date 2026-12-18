@@ -72,8 +72,10 @@
             padding: 0 !important;
             top: 0 !important;
             width: 100% !important;
+            height: auto !important;
             min-height: 100vh !important;
             overflow-x: hidden !important;
+            overflow-y: auto !important;
             background: #070709 !important;
             color: var(--text);
             font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -1087,12 +1089,17 @@ function send(type, extra = {}) {
 
 function size() {
     if (!embedded || !componentReady) return;
-    const contentHeight = Math.ceil($("app").scrollHeight);
-    const h = Math.max(contentHeight, 860);
-    if (Math.abs(h - lastHeight) > 4) {
-        lastHeight = h;
-        send("streamlit:setFrameHeight", { height: h });
-    }
+    requestAnimationFrame(() => {
+        const appEl = $("app");
+        const contentHeight = Math.ceil(
+            Math.max(appEl.scrollHeight, document.body.scrollHeight, document.documentElement.scrollHeight)
+        );
+        const h = Math.max(contentHeight + 40, 900);
+        if (Math.abs(h - lastHeight) > 4) {
+            lastHeight = h;
+            send("streamlit:setFrameHeight", { height: h });
+        }
+    });
 }
 
 function updateActionButtons() {
