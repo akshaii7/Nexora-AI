@@ -1,13 +1,18 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.db.models.user import User
 from app.db.session import get_db
 from app.services.conversation_service import ConversationService
-from app.services.rag_service import delete_document_chunks, store_document_chunks
+from app.services.rag_service import (
+    begin_document_indexing,
+    delete_document_chunks,
+    get_document_statuses,
+    index_document_background,
+)
 
 router = APIRouter(prefix="/rag", tags=["rag"])
 
@@ -16,6 +21,7 @@ MAX_FILE_BYTES = 15 * 1024 * 1024  # 15 MB
 
 @router.post("/upload")
 async def upload_rag_document(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     conversation_id: int = Form(default=0),
     current_user: User = Depends(get_current_user),
@@ -40,21 +46,41 @@ async def upload_rag_document(
         target_conv_id = conv.id
 
     try:
-        result = store_document_chunks(
+        init_result = begin_document_indexing(
             conversation_id=target_conv_id,
             filename=file.filename,
             raw_bytes=raw_bytes,
             user_id=current_user.id,
         )
-        return result
+        if not init_result.get("already_indexed"):
+            background_tasks.add_task(
+                index_document_background,
+                target_conv_id,
+                file.filename,
+                raw_bytes,
+                current_user.id,
+            )
+        return init_result
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"RAG indexing failed: {exc}") from exc
+        raise HTTPException(status_code=500, detail=f"RAG upload failed: {exc}") from exc
+
+
+@router.get("/status")
+def rag_document_status(
+    conversation_id: int = Query(...),
+    current_user: User = Depends(get_current_user),
+):
+    docs = get_document_statuses(conversation_id=conversation_id, user_id=current_user.id)
+    return {
+        "conversation_id": conversation_id,
+        "documents": docs,
+    }
 
 
 @router.delete("/clear")
-async def clear_rag_document(
+def clear_rag_document(
     conversation_id: int = Query(default=1),
     filename: Optional[str] = Query(default=None),
     current_user: User = Depends(get_current_user),

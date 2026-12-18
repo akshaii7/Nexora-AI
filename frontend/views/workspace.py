@@ -661,12 +661,14 @@ iframe[title*="nexora_chat_ui"] {
             return
 
         message = message.strip()
-        if event.get("new_chat"):
+        rag_cid = event.get("rag_conversation_id")
+        if isinstance(rag_cid, int) and rag_cid > 0:
+            st.session_state["nx_messages"] = [] if event.get("new_chat") else st.session_state.get("nx_messages", [])
+            st.session_state["nx_conversation_id"] = int(rag_cid)
+            invalidate_history_cache()
+        elif event.get("new_chat"):
             st.session_state["nx_messages"] = []
             st.session_state["nx_conversation_id"] = None
-        elif isinstance(event.get("rag_conversation_id"), int) and event["rag_conversation_id"] > 0 and st.session_state.get("nx_conversation_id") is None:
-            st.session_state["nx_conversation_id"] = int(event["rag_conversation_id"])
-            invalidate_history_cache()
         conversation_id = st.session_state.get("nx_conversation_id")
 
         try:

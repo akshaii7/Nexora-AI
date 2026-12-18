@@ -3817,8 +3817,12 @@
 (function initNexoraRagUpload() {
   const fileInput = document.getElementById("rag-file-input");
   const chipBar = document.getElementById("rag-file-chip-bar");
-  const chip = document.getElementById("rag-file-chip");
-  if (!fileInput) return;
+  const baseChip = document.getElementById("rag-file-chip");
+  if (!fileInput || !chipBar) return;
+
+  const chipStyle = baseChip ? baseChip.getAttribute("style") || "" : "display:inline-block; padding:4px 10px; border-radius:12px; background:#1e2433; color:#e6edf3; font-size:12px;";
+  const attachedDocs = new Map();
+  let statusPollTimer = null;
 
   function resolveConversationId() {
     if (window.__NX_FORCE_NEW_CHAT__) {
@@ -3832,30 +3836,105 @@
     );
   }
 
+  function getRagHeaders() {
+    const ragToken =
+      (typeof latestRenderArgs !== "undefined" && latestRenderArgs && latestRenderArgs.rag_access_token) ||
+      (window.__NX_LATEST_PROPS__ && window.__NX_LATEST_PROPS__.rag_access_token) ||
+      "";
+    return ragToken ? { "Authorization": `Bearer ${ragToken}` } : null;
+  }
+
+  function renderChips() {
+    if (attachedDocs.size === 0) {
+      chipBar.style.display = "none";
+      chipBar.replaceChildren();
+      return;
+    }
+    chipBar.style.display = "block";
+    chipBar.replaceChildren();
+    attachedDocs.forEach((doc, fname) => {
+      const el = document.createElement("span");
+      el.setAttribute("style", `${chipStyle}; margin-right:6px; margin-bottom:4px; cursor:pointer;`);
+      if (doc.status === "uploading") {
+        el.textContent = `Uploading ${fname}...`;
+      } else if (doc.status === "indexing") {
+        el.textContent = `Indexing ${fname}...`;
+      } else if (doc.status === "failed") {
+        el.textContent = `✕ Failed: ${fname}${doc.error ? " (" + doc.error + ")" : ""}`;
+      } else {
+        el.textContent = `✕ ${fname} (Ready${doc.chunks ? ", " + doc.chunks + " chunks" : ""})`;
+      }
+      el.title = "Click to remove document";
+      el.onclick = async () => {
+        const headers = getRagHeaders();
+        const cid = doc.conversation_id || resolveConversationId();
+        if (headers && cid > 0 && doc.status !== "uploading") {
+          try {
+            const delUrl = `${getApiBaseUrl()}/rag/clear?conversation_id=${encodeURIComponent(String(cid))}&filename=${encodeURIComponent(fname)}`;
+            await fetch(delUrl, { method: "DELETE", headers });
+          } catch (_) {}
+        }
+        attachedDocs.delete(fname);
+        if (attachedDocs.size === 0 && window.__NX_RAG_CONVERSATION_ID__ === cid) {
+          window.__NX_RAG_CONVERSATION_ID__ = null;
+        }
+        renderChips();
+      };
+      chipBar.appendChild(el);
+    });
+  }
+
+  function startStatusPolling(convId) {
+    if (statusPollTimer) return;
+    statusPollTimer = setInterval(async () => {
+      const hasIndexing = Array.from(attachedDocs.values()).some(d => d.status === "indexing");
+      if (!hasIndexing) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = null;
+        return;
+      }
+      const headers = getRagHeaders();
+      if (!headers || !convId) return;
+      try {
+        const res = await fetch(`${getApiBaseUrl()}/rag/status?conversation_id=${encodeURIComponent(String(convId))}`, { headers });
+        if (!res.ok) return;
+        const data = await res.json();
+        const docs = Array.isArray(data.documents) ? data.documents : [];
+        let changed = false;
+        docs.forEach(d => {
+          const cur = attachedDocs.get(d.filename);
+          if (cur && (cur.status !== d.status || cur.chunks !== d.chunks_stored)) {
+            cur.status = d.status;
+            cur.chunks = d.chunks_stored || 0;
+            cur.error = d.error_message || "";
+            changed = true;
+          }
+        });
+        if (changed) renderChips();
+      } catch (_) {}
+    }, 1500);
+  }
+
   fileInput.addEventListener("change", async (event) => {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
 
-    const convId = resolveConversationId();
-    if (chipBar && chip) {
-      chipBar.style.display = "block";
-      chip.textContent = `Uploading ${file.name}...`;
+    const headers = getRagHeaders();
+    if (!headers) {
+      attachedDocs.set(file.name, { status: "failed", error: "Login required", conversation_id: 0, chunks: 0 });
+      renderChips();
+      fileInput.value = "";
+      return;
     }
+
+    const convId = resolveConversationId();
+    attachedDocs.set(file.name, { status: "uploading", error: "", conversation_id: convId, chunks: 0 });
+    renderChips();
 
     try {
       const formData = new FormData();
       formData.append("file", file);
       formData.append("conversation_id", String(convId));
-
-      const ragToken =
-        (typeof latestRenderArgs !== "undefined" && latestRenderArgs && latestRenderArgs.rag_access_token) ||
-        (window.__NX_LATEST_PROPS__ && window.__NX_LATEST_PROPS__.rag_access_token) ||
-        "";
-      if (!ragToken) {
-        if (chip) chip.textContent = "Upload requires an active login session (refresh page if just logged in).";
-        return;
-      }
-      const headers = { "Authorization": `Bearer ${ragToken}` };
 
       const response = await fetch(`${getApiBaseUrl()}/rag/upload`, {
         method: "POST",
@@ -3865,7 +3944,8 @@
       const payload = await response.json();
 
       if (!response.ok) {
-        if (chip) chip.textContent = `Upload failed: ${payload.detail || response.status}`;
+        attachedDocs.set(file.name, { status: "failed", error: payload.detail || String(response.status), conversation_id: convId, chunks: 0 });
+        renderChips();
         return;
       }
 
@@ -3873,32 +3953,19 @@
       if (uploadedConvId > 0) {
         window.__NX_RAG_CONVERSATION_ID__ = uploadedConvId;
       }
-
-      if (chip) {
-        chip.textContent = `✕ ${payload.filename} (${payload.chunks_stored} chunks)`;
-        chip.style.cursor = "pointer";
-        chip.title = "Click to remove uploaded document";
-        chip.onclick = async () => {
-          try {
-            const delUrl = `${getApiBaseUrl()}/rag/clear?conversation_id=${encodeURIComponent(String(uploadedConvId))}&filename=${encodeURIComponent(payload.filename)}`;
-            const delRes = await fetch(delUrl, { method: "DELETE", headers });
-            if (delRes.ok) {
-              chip.textContent = "";
-              chip.onclick = null;
-              if (window.__NX_RAG_CONVERSATION_ID__ === uploadedConvId) {
-                window.__NX_RAG_CONVERSATION_ID__ = null;
-              }
-              if (chipBar) chipBar.style.display = "none";
-            } else {
-              if (typeof showToast === "function") showToast("Failed to remove document.");
-            }
-          } catch (e) {
-            if (typeof showToast === "function") showToast("Remove error: " + (e.message || "error"));
-          }
-        };
+      attachedDocs.set(file.name, {
+        status: payload.status || "ready",
+        error: "",
+        conversation_id: uploadedConvId,
+        chunks: payload.chunks_stored || 0,
+      });
+      renderChips();
+      if (payload.status === "indexing" && uploadedConvId > 0) {
+        startStatusPolling(uploadedConvId);
       }
     } catch (err) {
-      if (chip) chip.textContent = `Upload error: ${err.message}`;
+      attachedDocs.set(file.name, { status: "failed", error: err.message || "error", conversation_id: convId, chunks: 0 });
+      renderChips();
     } finally {
       fileInput.value = "";
     }
