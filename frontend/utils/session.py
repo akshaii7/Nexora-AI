@@ -32,6 +32,14 @@ def persist_session(token: str, user_data: dict):
 
 def _safe_cookie_get(controller, name: str):
     try:
+        ctx_cookies = getattr(getattr(st, "context", None), "cookies", None)
+        if ctx_cookies is not None:
+            val = ctx_cookies.get(name)
+            if val:
+                return val
+    except Exception:
+        pass
+    try:
         return controller.get(name)
     except (TypeError, AttributeError):
         return None
@@ -207,6 +215,7 @@ def initialize_session():
                     st.session_state["_nx_last_cookie_token"] = cookie_token
                     st.session_state["user"] = user_data
                     st.session_state["role"] = user_data.get("role", "USER")
+                    st.session_state["is_admin"] = (user_data.get("role") == "ADMIN")
                     st.session_state["auth_view"] = None
                     st.session_state["nx_profile_cache"] = {
                         "data": user_data,
@@ -215,6 +224,13 @@ def initialize_session():
                     st.session_state["current_page"] = (
                         "admin" if user_data.get("role") == "ADMIN" else "workspace"
                     )
+                elif resp.status_code in (401, 403):
+                    st.session_state["nx_clear_stored_token"] = True
+                    try:
+                        controller.remove("nx_access_token")
+                        controller.remove("nx_user_meta")
+                    except Exception:
+                        pass
             except Exception:
                 pass
 

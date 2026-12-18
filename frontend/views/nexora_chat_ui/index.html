@@ -2304,6 +2304,7 @@
       }, createEventId());
     }
 
+    let _lastProfileDockSig = "";
     function renderProfileDock(userState) {
       const avatar = document.getElementById("dock-avatar");
       const nameEl = document.getElementById("dock-name");
@@ -2318,6 +2319,11 @@
       const avatarUrl = userState?.avatarUrl || "";
       const initials = userState?.initials || "GU";
       const accounts = Array.isArray(userState?.accounts) ? userState.accounts : [];
+      const gwState0 = (window.__NX_LATEST_PROPS__ && window.__NX_LATEST_PROPS__.google_workspace) || {};
+      const isAdm0 = Boolean((latestRenderArgs && latestRenderArgs.is_admin) || (userState && (userState.is_admin || userState.role === "admin")));
+      const dockSig = `${loggedIn}|${name}|${email}|${avatarUrl}|${initials}|${isAdm0}|${Boolean(gwState0.connected)}|${gwState0.email || ""}|${accounts.map(a => a.email || "").join(",")}`;
+      if (dockSig === _lastProfileDockSig) return;
+      _lastProfileDockSig = dockSig;
 
       setAvatarContent(avatar, avatarUrl, initials);
       nameEl.textContent = name;
@@ -2709,18 +2715,41 @@
       chatStream.scrollTop = chatStream.scrollHeight;
     }
 
+    let _renderedMessagesSnapshot = [];
     function renderMessages(messages) {
       if (!window.__NX_LIVE_VOICE_ACTIVE__) {
         stopCurrentAudio();
       }
+      const next = Array.isArray(messages) ? messages : [];
+      const prev = _renderedMessagesSnapshot;
+      const prevCount = prev.length;
+      const canAppendOnly =
+        prevCount > 0 &&
+        next.length >= prevCount &&
+        chatStream.querySelectorAll(".msg-row:not(#nx-live-response)").length === prevCount &&
+        prev.every((pm, i) => pm.role === next[i].role && pm.content === next[i].content && (pm.id ?? null) === (next[i].id ?? null));
+
       document.getElementById("nx-live-response")?.remove();
+      workspace.classList.toggle("has-messages", next.length > 0);
+
+      if (canAppendOnly) {
+        for (let idx = prevCount; idx < next.length; idx++) {
+          const m = next[idx];
+          const role = m.role === "user" ? "user" : "ai";
+          const isLastAi = role === "ai" && idx === next.length - 1;
+          appendMessage(role, m.content, m.id ?? null, isLastAi);
+        }
+        _renderedMessagesSnapshot = next.map(m => ({ role: m.role, content: m.content, id: m.id ?? null }));
+        return;
+      }
+
       chatStream.replaceChildren();
-      workspace.classList.toggle("has-messages", messages.length > 0);
-      messages.forEach((m, idx) => {
+      next.forEach((m, idx) => {
         const role = m.role === "user" ? "user" : "ai";
-        const isLastAi = role === "ai" && idx === messages.length - 1;
+        const isLastAi = role === "ai" && idx === next.length - 1;
         appendMessage(role, m.content, m.id ?? null, isLastAi);
       });
+      _renderedMessagesSnapshot = next.map(m => ({ role: m.role, content: m.content, id: m.id ?? null }));
       window.scrollChatToBottom();
     }
 
@@ -3028,7 +3057,20 @@
       return row;
     }
 
+    let _lastSidebarSig = "";
     function renderSidebarLists(conversations, pinnedIds, projects, activeId, historyError) {
+      const sbSig = JSON.stringify([
+        Boolean(USER_STATE.loggedIn),
+        activeId ?? null,
+        historyError || "",
+        Boolean(SHOW_ALL_RECENTS),
+        pinnedIds,
+        projects,
+        (conversations || []).map(c => [c.id, c.title])
+      ]);
+      if (sbSig === _lastSidebarSig) return;
+      _lastSidebarSig = sbSig;
+
       const pinnedEl = document.getElementById("pinned-list");
       const recentsEl = document.getElementById("conversation-list");
       const projectsEl = document.getElementById("projects-list");
