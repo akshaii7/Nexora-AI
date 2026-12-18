@@ -4,7 +4,7 @@ import requests
 _raw_url = (
     os.getenv("NEXORA_API_URL")
     or os.getenv("BACKEND_URL")
-    or "http://127.0.0.1:8000"
+    or "https://nexora-ai-backend-eozn.onrender.com"
 ).strip().rstrip("/")
 BASE_URL = _raw_url if _raw_url.endswith("/api") else f"{_raw_url}/api"
 

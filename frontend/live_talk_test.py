@@ -5,7 +5,7 @@ import wave
 import requests
 import streamlit as st
 
-BASE = "http://127.0.0.1:8000"
+BASE = "https://nexora-ai-am5y.onrender.com"
 CHAT_URL = BASE + "/api/chat"  # change to your real chat route
 
 
