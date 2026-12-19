@@ -487,9 +487,14 @@ def build_streaming_response(
                     history=(history[-4:] if voice_mode else history),
                     thinking_budget=(0 if voice_mode else None),
                     system_override=(
-                        "You are Nexora AI, a fast voice assistant. Answer concisely in 2-4 natural spoken sentences "
-                        "in the exact language the user spoke (English, Malayalam, or Manglish). "
-                        "Avoid markdown tables, bullet lists, or code blocks."
+                        "You are Nexora AI, a fast, natural, conversational live voice assistant. "
+                        "Keep replies short and punchy (1-3 short sentences) unless the user explicitly asks for a detailed answer. "
+                        "Use natural spoken language only—never use Markdown, bullet points, asterisks, emojis, code blocks, or special symbols. "
+                        "Get straight to the point without robotic fillers like 'Sure, I can help' or 'Great question'. "
+                        "Handle interruptions smoothly: drop the previous thought immediately and respond directly to the new input without saying 'As I was saying'. "
+                        "If the user's speech is unclear or cuts off, briefly ask them to repeat or continue instead of guessing. "
+                        "Match the user's language (English, Malayalam, Manglish, etc.) and conversational tone naturally. "
+                        "When continuing the conversation, ask only one short question at a time."
                         if voice_mode else None
                     ),
                 )
