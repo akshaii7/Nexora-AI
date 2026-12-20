@@ -7,6 +7,49 @@ from utils.auth_ui_theme import inject_glass_auth_theme
 from utils.session import persist_session
 
 
+def establish_auth_session(data: dict) -> str | None:
+    access_token = data.get("access_token")
+    user = data.get("user")
+
+    if not access_token or not isinstance(user, dict):
+        return "Invalid login response."
+
+    role = user.get("role")
+
+    if role not in ("USER", "ADMIN"):
+        return "Invalid account role."
+
+    for _stale_key in (
+        "nx_history_cache",
+        "nx_gw_status_cache",
+        "nx_gw_connect_url_cache",
+        "nx_conversation_id",
+        "nx_messages",
+        "nx_stream_ticket",
+    ):
+        st.session_state.pop(_stale_key, None)
+
+    st.session_state["access_token"] = access_token
+    st.session_state["authenticated"] = True
+    st.session_state["nx_logged_out"] = False
+    st.session_state["nx_clear_stored_token"] = False
+    st.session_state["user"] = user
+    st.session_state["role"] = role
+    st.session_state["is_admin"] = (role == "ADMIN")
+    st.session_state["auth_view"] = None
+    st.session_state["nx_cache_owner"] = access_token
+    st.session_state["nx_profile_cache"] = {
+        "data": user,
+        "time": monotonic()
+    }
+
+    st.session_state["current_page"] = (
+        "admin" if role == "ADMIN" else "workspace"
+    )
+    persist_session(access_token, user)
+    return None
+
+
 def show_login():
 
     inject_glass_auth_theme()
@@ -59,47 +102,10 @@ def show_login():
 
                 data = response.json()
 
-                access_token = data.get("access_token")
-                user = data.get("user")
-
-                if not access_token or not isinstance(user, dict):
-                    st.error("Invalid login response.")
+                err = establish_auth_session(data)
+                if err:
+                    st.error(err)
                     return
-
-                role = user.get("role")
-
-                if role not in ("USER", "ADMIN"):
-                    st.error("Invalid account role.")
-                    return
-
-                for _stale_key in (
-                    "nx_history_cache",
-                    "nx_gw_status_cache",
-                    "nx_gw_connect_url_cache",
-                    "nx_conversation_id",
-                    "nx_messages",
-                    "nx_stream_ticket",
-                ):
-                    st.session_state.pop(_stale_key, None)
-
-                st.session_state["access_token"] = access_token
-                st.session_state["authenticated"] = True
-                st.session_state["nx_logged_out"] = False
-                st.session_state["nx_clear_stored_token"] = False
-                st.session_state["user"] = user
-                st.session_state["role"] = role
-                st.session_state["is_admin"] = (role == "ADMIN")
-                st.session_state["auth_view"] = None
-                st.session_state["nx_cache_owner"] = access_token
-                st.session_state["nx_profile_cache"] = {
-                    "data": user,
-                    "time": monotonic()
-                }
-
-                st.session_state["current_page"] = (
-                    "admin" if role == "ADMIN" else "workspace"
-                )
-                persist_session(access_token, user)
 
             st.rerun()
 

@@ -1,6 +1,7 @@
 import streamlit as st
 from services.auth_service import register_user
 from utils.auth_ui_theme import inject_glass_auth_theme
+from views.login import establish_auth_session
 
 
 def show_register():
@@ -29,8 +30,10 @@ def show_register():
         if response is None:
             st.error("Cannot connect to backend server.")
         elif response.status_code in (200, 201):
-            st.success("Account created! Redirecting to Sign In...")
-            st.session_state["auth_view"] = "login"
+            err = establish_auth_session(response.json())
+            if err:
+                st.error(err)
+                return
             st.rerun()
         else:
             st.error(f"Registration failed: {response.text}")

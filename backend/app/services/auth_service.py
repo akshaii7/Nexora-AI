@@ -19,7 +19,7 @@ class AuthService:
     def __init__(self, db: Session):
         self.repository = UserRepository(db)
 
-    def register(self, data: UserRegister) -> User:
+    def register(self, data: UserRegister) -> Token:
 
         email = str(data.email).strip().lower()
         name = data.name.strip()
@@ -41,7 +41,7 @@ class AuthService:
         hashed_password = hash_password(data.password)
 
         try:
-            return self.repository.create(
+            user = self.repository.create(
                 name=name,
                 email=email,
                 password_hash=hashed_password
@@ -52,6 +52,14 @@ class AuthService:
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Unable to register account"
             )
+
+        access_token = create_access_token(user.id)
+
+        return Token(
+            access_token=access_token,
+            token_type="bearer",
+            user=UserResponse.model_validate(user)
+        )
 
     def login(self, data: UserLogin) -> Token:
 
