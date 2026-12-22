@@ -20,6 +20,7 @@ from utils.global_theme import inject_global_theme
 
 from views.login import show_login
 from views.register import show_register
+from views.verify_otp import show_verify_otp
 from views.workspace import show_workspace
 from views.admin_dashboard import show_admin_dashboard
 
@@ -118,6 +119,12 @@ def render_page():
     elif auth_view == "register":
 
         show_register()
+
+    # EMAIL OTP VERIFICATION PAGE
+
+    elif auth_view == "verify_otp":
+
+        show_verify_otp()
 
     # PUBLIC LANDING PAGE
 

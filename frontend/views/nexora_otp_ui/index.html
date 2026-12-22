@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #ffffff;
+    overflow: hidden;
+  }
+  .otp-card {
+    background: rgba(16, 18, 28, 0.72);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    padding: 24px 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  .otp-email {
+    text-align: center;
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 18px;
+    word-break: break-word;
+  }
+  .otp-email strong { color: #ffffff; }
+  .otp-boxes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .otp-digit {
+    width: 46px;
+    height: 54px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    caret-color: #a78bfa;
+  }
+  .otp-digit:focus {
+    border-color: #8b5cf6;
+    background: rgba(139, 92, 246, 0.12);
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.28);
+  }
+  .otp-digit.filled {
+    border-color: rgba(157, 139, 255, 0.55);
+  }
+  .status-msg {
+    display: none;
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .status-msg.error {
+    display: block;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+  .status-msg.success {
+    display: block;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+  .status-msg.info {
+    display: block;
+    background: rgba(139, 92, 246, 0.14);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    color: #ddd6fe;
+  }
+  .verify-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #3b82f6 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+  .verify-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 22px rgba(139, 92, 246, 0.35);
+  }
+  .verify-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+  .resend-row {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+  .resend-btn {
+    background: none;
+    border: none;
+    color: #a78bfa;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .resend-btn:hover:not(:disabled) {
+    color: #c4b5fd;
+    text-decoration: underline;
+  }
+  .resend-btn:disabled {
+    color: #64748b;
+    cursor: not-allowed;
+  }
+  @media (max-width: 380px) {
+    .otp-digit { width: 40px; height: 48px; font-size: 19px; }
+    .otp-boxes { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+  <div class="otp-card">
+    <div class="otp-email">Code sent to <strong id="email-label"></strong></div>
+    <div id="status-box" class="status-msg"></div>
+    <div class="otp-boxes" id="otp-boxes">
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" />
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+      <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+    </div>
+    <button id="verify-btn" class="verify-btn" type="button" disabled>Verify Email</button>
+    <div class="resend-row">
+      Didn't receive the code?
+      <button id="resend-btn" class="resend-btn" type="button" disabled>Resend in 60s</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const inputs = Array.from(document.querySelectorAll(".otp-digit"));
+  const verifyBtn = document.getElementById("verify-btn");
+  const resendBtn = document.getElementById("resend-btn");
+  const emailLabel = document.getElementById("email-label");
+  const statusBox = document.getElementById("status-box");
+
+  let busy = false;
+  let cooldownUntilMs = 0;
+  let countdownTimer = null;
+
+  function sendToStreamlit(type, data) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+  }
+
+  function setFrameHeight() {
+    const h = document.body.scrollHeight || 270;
+    sendToStreamlit("streamlit:setFrameHeight", { height: h + 6 });
+  }
+
+  function currentCode() {
+    return inputs.map((el) => el.value).join("");
+  }
+
+  function syncVerifyButton() {
+    const code = currentCode();
+    inputs.forEach((el) => el.classList.toggle("filled", el.value.length === 1));
+    verifyBtn.disabled = busy || code.length !== 6;
+  }
+
+  function updateCountdown() {
+    const rem = Math.max(0, Math.ceil((cooldownUntilMs - Date.now()) / 1000));
+    if (busy) {
+      resendBtn.disabled = true;
+      return;
+    }
+    if (rem > 0) {
+      resendBtn.disabled = true;
+      resendBtn.textContent = "Resend in " + rem + "s";
+    } else {
+      resendBtn.disabled = false;
+      resendBtn.textContent = "Resend Code";
+    }
+  }
+
+  function startCountdownLoop() {
+    if (countdownTimer) clearInterval(countdownTimer);
+    updateCountdown();
+    countdownTimer = setInterval(updateCountdown, 500);
+  }
+
+  function emitAction(action, extra) {
+    busy = true;
+    verifyBtn.disabled = true;
+    resendBtn.disabled = true;
+    verifyBtn.textContent = action === "verify" ? "Verifying..." : "Verify Email";
+    if (action === "resend") resendBtn.textContent = "Sending...";
+    sendToStreamlit("streamlit:setComponentValue", {
+      value: Object.assign({
+        action: action,
+        event_id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8)
+      }, extra || {})
+    });
+  }
+
+  inputs.forEach((input, idx) => {
+    input.addEventListener("input", (e) => {
+      const digits = (e.target.value || "").replace(/\D/g, "");
+      if (!digits) {
+        input.value = "";
+        syncVerifyButton();
+        return;
+      }
+      if (digits.length > 1) {
+        for (let i = 0; i < digits.length && idx + i < inputs.length; i++) {
+          inputs[idx + i].value = digits[i];
+        }
+        const nextIdx = Math.min(idx + digits.length, inputs.length - 1);
+        inputs[nextIdx].focus();
+      } else {
+        input.value = digits;
+        if (idx < inputs.length - 1) inputs[idx + 1].focus();
+      }
+      syncVerifyButton();
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace") {
+        if (input.value === "" && idx > 0) {
+          inputs[idx - 1].value = "";
+          inputs[idx - 1].focus();
+          syncVerifyButton();
+          e.preventDefault();
+        }
+      } else if (e.key === "ArrowLeft" && idx > 0) {
+        inputs[idx - 1].focus();
+        e.preventDefault();
+      } else if (e.key === "ArrowRight" && idx < inputs.length - 1) {
+        inputs[idx + 1].focus();
+        e.preventDefault();
+      } else if (e.key === "Enter" && currentCode().length === 6 && !busy) {
+        emitAction("verify", { otp: currentCode() });
+      }
+    });
+
+    input.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const pasted = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "").slice(0, 6);
+      if (!pasted) return;
+      for (let i = 0; i < inputs.length; i++) {
+        inputs[i].value = pasted[i] || "";
+      }
+      const focusIdx = Math.min(pasted.length, inputs.length - 1);
+      inputs[focusIdx].focus();
+      syncVerifyButton();
+    });
+  });
+
+  verifyBtn.addEventListener("click", () => {
+    const code = currentCode();
+    if (code.length === 6 && !busy) {
+      emitAction("verify", { otp: code });
+    }
+  });
+
+  resendBtn.addEventListener("click", () => {
+    if (!resendBtn.disabled && !busy) {
+      emitAction("resend", {});
+    }
+  });
+
+  window.addEventListener("message", (event) => {
+    const msg = event.data;
+    if (!msg || msg.type !== "streamlit:render") return;
+    const args = msg.args || {};
+
+    busy = false;
+    verifyBtn.textContent = "Verify Email";
+    emailLabel.textContent = args.email || "";
+
+    const remSec = Number(args.cooldown_remaining || 0);
+    cooldownUntilMs = Date.now() + Math.max(0, remSec) * 1000;
+    startCountdownLoop();
+
+    statusBox.className = "status-msg";
+    statusBox.textContent = "";
+    if (args.error_message) {
+      statusBox.className = "status-msg error";
+      statusBox.textContent = args.error_message;
+    } else if (args.success_message) {
+      statusBox.className = "status-msg success";
+      statusBox.textContent = args.success_message;
+    } else if (args.info_message) {
+      statusBox.className = "status-msg info";
+      statusBox.textContent = args.info_message;
+    }
+
+    if (args.clear_inputs) {
+      inputs.forEach((el) => { el.value = ""; });
+    }
+    syncVerifyButton();
+    if (currentCode().length === 0) {
+      inputs[0].focus();
+    }
+    setTimeout(setFrameHeight, 20);
+  });
+
+  sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
+  setTimeout(setFrameHeight, 40);
+})();
+</script>
+</body>
+</html>

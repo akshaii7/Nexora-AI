@@ -1,4 +1,4 @@
-from time import monotonic
+from time import monotonic, time as current_timestamp
 import streamlit as st
 import requests
 
@@ -94,6 +94,25 @@ def show_login():
 
                 if response is None:
                     st.error("Cannot connect to backend server.")
+                    return
+
+                if response.status_code == 403:
+                    try:
+                        err_detail = response.json().get("detail")
+                    except Exception:
+                        err_detail = None
+                    if isinstance(err_detail, dict) and err_detail.get("code") == "EMAIL_NOT_VERIFIED":
+                        st.session_state["pending_verify_email"] = err_detail.get("email") or email.strip().lower()
+                        st.session_state["pending_verify_token"] = err_detail.get("verification_token") or ""
+                        rem = int(err_detail.get("cooldown_remaining") or 0)
+                        st.session_state["otp_cooldown_until"] = current_timestamp() + rem
+                        st.session_state["otp_error_message"] = ""
+                        st.session_state["otp_success_message"] = ""
+                        st.session_state["otp_info_message"] = err_detail.get("message") or "Please verify your email to continue."
+                        st.session_state["otp_clear_inputs"] = True
+                        st.session_state["auth_view"] = "verify_otp"
+                        st.rerun()
+                    st.error(err_detail if isinstance(err_detail, str) else "Account access denied.")
                     return
 
                 if response.status_code != 200:

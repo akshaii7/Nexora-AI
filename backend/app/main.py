@@ -5,6 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.router import api_router
 from app.api.routes.voice import router as voice_router
 from app.core.config import settings
+from app.services.email_service import validate_email_config_for_startup
+
+validate_email_config_for_startup()
 
 # Register voice routes under /api/voice via api_router
 api_router.include_router(voice_router)

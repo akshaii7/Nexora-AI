@@ -7,7 +7,15 @@ from app.api.dependencies import _USER_CACHE, _USER_CACHE_LOCK, get_current_user
 from app.core.config import settings
 from app.db.models.user import User
 from app.db.session import get_db
-from app.schemas.auth import UserRegister, UserLogin, Token
+from app.schemas.auth import (
+    UserRegister,
+    UserLogin,
+    Token,
+    RegisterResponse,
+    OTPVerifyRequest,
+    OTPResendRequest,
+    OTPResendResponse,
+)
 from app.schemas.user import UserResponse, UserProfileUpdate
 from app.services.auth_service import AuthService
 
@@ -20,7 +28,7 @@ router = APIRouter(
 
 @router.post(
     "/register",
-    response_model=Token,
+    response_model=RegisterResponse,
     status_code=status.HTTP_201_CREATED
 )
 def register(
@@ -29,6 +37,30 @@ def register(
 ):
     service = AuthService(db)
     return service.register(data)
+
+
+@router.post(
+    "/verify-otp",
+    response_model=Token
+)
+def verify_otp(
+    data: OTPVerifyRequest,
+    db: Session = Depends(get_db)
+):
+    service = AuthService(db)
+    return service.verify_otp(data)
+
+
+@router.post(
+    "/resend-otp",
+    response_model=OTPResendResponse
+)
+def resend_otp(
+    data: OTPResendRequest,
+    db: Session = Depends(get_db)
+):
+    service = AuthService(db)
+    return service.resend_otp(data)
 
 
 @router.post(

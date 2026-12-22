@@ -11,6 +11,7 @@ class UserResponse(BaseModel):
     avatar_url: Optional[str] = None
     role: str
     is_active: bool
+    is_verified: bool = True
     created_at: datetime
 
     model_config = ConfigDict(

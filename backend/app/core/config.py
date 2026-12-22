@@ -48,6 +48,23 @@ class Settings(BaseSettings):
     CLOUDINARY_API_KEY: str = ""
     CLOUDINARY_API_SECRET: str = ""
 
+    # Email & OTP Verification Configuration
+    # Supported providers: "brevo" (HTTPS, Render Free), "resend" (HTTPS), "smtp" (Gmail/SMTP), "console" (local dev only)
+    EMAIL_PROVIDER: str = "console"
+    EMAIL_FROM: str = ""
+    EMAIL_FROM_NAME: str = "Nexora AI"
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    BREVO_API_KEY: str = ""
+    RESEND_API_KEY: str = ""
+    OTP_EXPIRE_MINUTES: int = 5
+    OTP_RESEND_COOLDOWN_SECONDS: int = 60
+    OTP_MAX_ATTEMPTS: int = 5
+    OTP_MAX_SENDS_PER_24H: int = 5
+    OTP_MAX_FAILED_ATTEMPTS_PER_24H: int = 10
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",

@@ -1,3 +1,4 @@
+import time
 import streamlit as st
 from services.auth_service import register_user
 from utils.auth_ui_theme import inject_glass_auth_theme
@@ -30,7 +31,19 @@ def show_register():
         if response is None:
             st.error("Cannot connect to backend server.")
         elif response.status_code in (200, 201):
-            err = establish_auth_session(response.json())
+            data = response.json()
+            if data.get("requires_verification"):
+                st.session_state["pending_verify_email"] = data.get("email") or email.strip().lower()
+                st.session_state["pending_verify_token"] = data.get("verification_token") or ""
+                cooldown = int(data.get("cooldown_seconds") or 60)
+                st.session_state["otp_cooldown_until"] = time.time() + cooldown
+                st.session_state["otp_error_message"] = ""
+                st.session_state["otp_success_message"] = ""
+                st.session_state["otp_info_message"] = data.get("message") or "A 6-digit verification code has been sent to your email."
+                st.session_state["otp_clear_inputs"] = True
+                st.session_state["auth_view"] = "verify_otp"
+                st.rerun()
+            err = establish_auth_session(data)
             if err:
                 st.error(err)
                 return

@@ -27,6 +27,31 @@ def login_user(email, password):
     )
 
 
+def verify_email_otp(email, otp, verification_token):
+    payload = {
+        "email": email,
+        "otp": otp,
+        "verification_token": verification_token,
+    }
+    return requests.post(
+        f"{BASE_URL}/auth/verify-otp",
+        json=payload,
+        timeout=15
+    )
+
+
+def resend_email_otp(email, verification_token):
+    payload = {
+        "email": email,
+        "verification_token": verification_token,
+    }
+    return requests.post(
+        f"{BASE_URL}/auth/resend-otp",
+        json=payload,
+        timeout=15
+    )
+
+
 def get_current_user(access_token):
     headers = {
         "Authorization": f"Bearer {access_token}"

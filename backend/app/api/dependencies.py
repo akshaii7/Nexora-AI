@@ -42,12 +42,24 @@ def get_current_user(
     with _USER_CACHE_LOCK:
         cached = _USER_CACHE.get(user_id)
         if cached and cached[0] > now:
-            return cached[1]
+            cached_user = cached[1]
+            if not getattr(cached_user, "is_verified", True):
+                raise HTTPException(
+                    status_code=403,
+                    detail="Email verification required"
+                )
+            return cached_user
 
     user = UserRepository(db).get_by_id(user_id)
 
     if user is None or not user.is_active:
         raise unauthorized
+
+    if not getattr(user, "is_verified", True):
+        raise HTTPException(
+            status_code=403,
+            detail="Email verification required"
+        )
 
     db.expunge(user)
     with _USER_CACHE_LOCK:

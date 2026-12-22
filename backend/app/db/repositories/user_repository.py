@@ -27,7 +27,8 @@ class UserRepository:
         self,
         name: str,
         email: str,
-        password_hash: str
+        password_hash: str,
+        is_verified: bool = False,
     ) -> User:
 
         user = User(
@@ -35,7 +36,8 @@ class UserRepository:
             email=email.strip().lower(),
             password_hash=password_hash,
             role="USER",
-            is_active=True
+            is_active=True,
+            is_verified=is_verified,
         )
 
         try:
@@ -50,6 +52,30 @@ class UserRepository:
 
             self.db.rollback()
             raise
+
+    def mark_verified(self, user_id: int) -> User | None:
+        user = self.db.get(User, user_id)
+        if user is None:
+            return None
+        user.is_verified = True
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    def update_unverified_pending(
+        self,
+        user_id: int,
+        name: str,
+        password_hash: str,
+    ) -> User | None:
+        user = self.db.get(User, user_id)
+        if user is None or user.is_verified:
+            return None
+        user.name = name.strip()
+        user.password_hash = password_hash
+        self.db.commit()
+        self.db.refresh(user)
+        return user
 
     # Get registered users
 
