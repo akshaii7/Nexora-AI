@@ -11,7 +11,7 @@ def register_user(name, email, password):
     return requests.post(
         f"{BASE_URL}/auth/register",
         json=payload,
-        timeout=15
+        timeout=45
     )
 
 
@@ -23,7 +23,7 @@ def login_user(email, password):
     return requests.post(
         f"{BASE_URL}/auth/login",
         json=payload,
-        timeout=15
+        timeout=45
     )
 
 
@@ -36,7 +36,7 @@ def verify_email_otp(email, otp, verification_token):
     return requests.post(
         f"{BASE_URL}/auth/verify-otp",
         json=payload,
-        timeout=15
+        timeout=45
     )
 
 
@@ -48,7 +48,7 @@ def resend_email_otp(email, verification_token):
     return requests.post(
         f"{BASE_URL}/auth/resend-otp",
         json=payload,
-        timeout=15
+        timeout=45
     )
 
 
