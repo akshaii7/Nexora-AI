@@ -52,6 +52,8 @@ def show_verify_otp():
     event = _otp_widget(
         email=email,
         cooldown_remaining=cooldown_remaining,
+        cooldown_key=int(round(cooldown_until)),
+        last_handled_event_id=st.session_state.get("_nx_last_otp_event_id") or "",
         error_message=st.session_state.get("otp_error_message") or "",
         success_message=st.session_state.get("otp_success_message") or "",
         info_message=st.session_state.get("otp_info_message") or "",
@@ -71,8 +73,7 @@ def show_verify_otp():
                 st.session_state["otp_success_message"] = ""
                 st.session_state["otp_info_message"] = ""
                 try:
-                    with st.spinner("Verifying code..."):
-                        resp = verify_email_otp(email, otp_code, verification_token)
+                    resp = verify_email_otp(email, otp_code, verification_token)
                     if resp is None:
                         st.session_state["otp_error_message"] = "Cannot connect to backend server."
                     elif resp.status_code == 200:
@@ -103,8 +104,7 @@ def show_verify_otp():
                 st.session_state["otp_success_message"] = ""
                 st.session_state["otp_info_message"] = ""
                 try:
-                    with st.spinner("Sending new code..."):
-                        resp = resend_email_otp(email, verification_token)
+                    resp = resend_email_otp(email, verification_token)
                     if resp is None:
                         st.session_state["otp_error_message"] = "Cannot connect to backend server."
                     elif resp.status_code == 200:

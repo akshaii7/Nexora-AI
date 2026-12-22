@@ -160,7 +160,10 @@
   const statusBox = document.getElementById("status-box");
 
   let busy = false;
-  let cooldownUntilMs = 0;
+  let lastEmittedEventId = "";
+  let busyTimeoutTimer = null;
+  let lastCooldownKey = null;
+  let cooldownEndPerfMs = 0;
   let countdownTimer = null;
 
   function sendToStreamlit(type, data) {
@@ -183,7 +186,7 @@
   }
 
   function updateCountdown() {
-    const rem = Math.max(0, Math.ceil((cooldownUntilMs - Date.now()) / 1000));
+    const rem = Math.max(0, Math.ceil((cooldownEndPerfMs - performance.now()) / 1000));
     if (busy) {
       resendBtn.disabled = true;
       return;
@@ -203,16 +206,37 @@
     countdownTimer = setInterval(updateCountdown, 500);
   }
 
+  function clearBusyFailsafe() {
+    if (busyTimeoutTimer) {
+      clearTimeout(busyTimeoutTimer);
+      busyTimeoutTimer = null;
+    }
+  }
+
   function emitAction(action, extra) {
     busy = true;
+    const eventId = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
+    lastEmittedEventId = eventId;
     verifyBtn.disabled = true;
     resendBtn.disabled = true;
     verifyBtn.textContent = action === "verify" ? "Verifying..." : "Verify Email";
     if (action === "resend") resendBtn.textContent = "Sending...";
+    clearBusyFailsafe();
+    busyTimeoutTimer = setTimeout(() => {
+      if (!busy || lastEmittedEventId !== eventId) return;
+      busy = false;
+      lastEmittedEventId = "";
+      verifyBtn.textContent = "Verify Email";
+      statusBox.className = "status-msg error";
+      statusBox.textContent = "Request timed out. Please try again.";
+      syncVerifyButton();
+      updateCountdown();
+      setTimeout(setFrameHeight, 20);
+    }, 48000);
     sendToStreamlit("streamlit:setComponentValue", {
       value: Object.assign({
         action: action,
-        event_id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8)
+        event_id: eventId
       }, extra || {})
     });
   }
@@ -288,12 +312,22 @@
     if (!msg || msg.type !== "streamlit:render") return;
     const args = msg.args || {};
 
+    if (busy && lastEmittedEventId && args.last_handled_event_id !== lastEmittedEventId) {
+      return;
+    }
+
+    clearBusyFailsafe();
     busy = false;
+    lastEmittedEventId = "";
     verifyBtn.textContent = "Verify Email";
     emailLabel.textContent = args.email || "";
 
-    const remSec = Number(args.cooldown_remaining || 0);
-    cooldownUntilMs = Date.now() + Math.max(0, remSec) * 1000;
+    const cdKey = args.cooldown_key ?? null;
+    if (cdKey !== lastCooldownKey) {
+      lastCooldownKey = cdKey;
+      const remSec = Math.max(0, Number(args.cooldown_remaining || 0));
+      cooldownEndPerfMs = performance.now() + remSec * 1000;
+    }
     startCountdownLoop();
 
     statusBox.className = "status-msg";
